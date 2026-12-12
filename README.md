@@ -39,11 +39,18 @@ Open http://localhost:3000. The production preview includes a service worker. Wa
 
 On Fly, turn on **3D terrain**. Open **MH88** to jump to a paused view near the Malay Peninsula, Taiwan’s east coast, Mount Fuji or Tokyo Bay. Drag to orbit the aircraft or change the direction you look out of the window. Cockpit faces along the course. Globe lets you rotate the terrain and route together. The [terrain link](https://minhao21.github.io/flyscape/?terrain=1#Fly) starts near Fuji. Saved virtual memories remember which scenery was active. Older entries use the original fixed scenery.
 
-The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches a 5.3 MiB terrain pack with the app. No map credentials or location queries are needed. WebGL2 and browser gzip decompression are required for terrain. If either is unavailable, the original views remain usable.
+The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches about 8.4 MiB of terrain and imagery with the app. No map credentials or location queries are needed. Terrain requires WebGL2, WebP bitmap decoding and browser gzip decompression. If any are unavailable, the original views remain usable.
 
 Elevation comes from [NOAA ETOPO1 Ice Surface, grid registered](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO1/data/ice_surface/grid_registered/georeferenced_tiff/ETOPO1_Ice_g_geotiff.zip), Amante & Eakins (2009), [doi:10.7289/V5C8276M](https://doi.org/10.7289/V5C8276M). The derived grid uses 6 arc minutes globally and 1 arc minute from 96°E to 146°E and 3°S to 40°N. These are approximately 11 km and 1.85 km at the equator. To regenerate the committed pack, extract the linked TIFF and run `node build-relief.mjs /path/to/ETOPO1_Ice_g_geotiff.tif` with GDAL installed on a little-endian system.
 
-The globe exaggerates relief. The in-flight camera stays at least 450 m above sea level to avoid clipping at demo airports. Colors, clouds and lighting are illustrative. The coarse grid smooths peaks and coastlines. This demo has no live tracking, satellite imagery, airport buildings or real weather and is unsuitable for navigation.
+The surface uses NASA Blue Marble Next Generation satellite composites from [NASA EOSDIS Global Imagery Browse Services (GIBS)](https://www.earthdata.nasa.gov/data/tools/gibs). Higher resolution tiles cover parts of Japan, Taiwan and Malaysia. In-flight views around Mount Fuji and Tokyo Bay use [NASA SRTM3](https://www.earthdata.nasa.gov/data/instruments/srtm) elevation samples at 3 arc seconds (approximately 90 m north to south), blended with the base grid. The viewer makes no requests to imagery providers.
+
+To rebuild these assets on a little-endian machine with Node 22 and GDAL, run `node build-surface.mjs /path/to/tiles`. The source directory should contain these files.
+
+- The five unzipped [SRTM3 Eurasia](https://srtm.kurviger.de/SRTM3/Eurasia/) HGT tiles N34E138, N34E139, N35E138, N35E139 and N35E140.
+- The JPEGs from `https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_NextGeneration/default/500m/{z}/{row}/{col}.jpeg`, saved as `{z}-{row}-{col}.jpeg`. At level 2 use rows 0–2 and columns 0–4. At level 4 use rows 2–5 and columns 15–18. At level 7 use three 2×2 groups starting at row/column 23/141, 29/133 and 38/124.
+
+The globe exaggerates relief. The in-flight camera stays at least 450 m above sea level to avoid clipping at demo airports. The mesh and compression smooth peaks and coastlines. Clouds, snow and lighting are illustrative. Sun direction uses the demo clock and a fixed seasonal declination. The demo has no live tracking, current satellite feeds, airport buildings or live weather and is unsuitable for navigation.
 
 ## Storage and trust boundaries
 

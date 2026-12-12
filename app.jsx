@@ -185,9 +185,9 @@ function App() {
     function fail() {
       if (!controller.signal.aborted) unavailable();
     }
-    loadRelief(controller.signal).then((bytes) => {
+    loadRelief(controller.signal).then((surface) => {
       if (controller.signal.aborted) return;
-      engine = createTerrain(bytes, fail);
+      engine = createTerrain(surface, fail);
       setTerrain(engine);
     }).catch(fail);
     return () => {
@@ -859,8 +859,9 @@ function App() {
                 <p>
                   Flyscape is running a local demonstration of MH88. Flight
                   data, position, notifications and fares are simulated. 3D terrain
-                  uses NOAA ETOPO1 elevations along a simulated route.
-                  Turn it off for fixed demo scenery.
+                  combines NOAA ETOPO1 and NASA SRTM elevations with NASA
+                  Blue Marble imagery from GIBS. Clouds and sunlight are simulated.
+                  Turn off 3D terrain for fixed demo scenery.
                 </p>
                 <button className="cta" onClick={() => show("Flight details")}>
                   Flight details

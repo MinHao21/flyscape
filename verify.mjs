@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { flightAt } from "./terrain.js";
 
 assert.throws(() => flightAt(NaN, 30000), RangeError);
@@ -7,6 +9,21 @@ assert.ok(Math.abs(flightAt(-1, 0).lat - 2.74) < 1e-6);
 assert.ok(Math.abs(flightAt(2, 0).lon - 140.39) < 1e-6);
 assert.ok(flightAt(0, 0).course < flightAt(1, 0).course);
 assert.equal(flightAt(0.5, 35000).altitude, 10.668);
+
+// The simulated sun moves from east of KUL to west of Tokyo.
+assert.ok(flightAt(0, 0).sun.x > 0 && flightAt(1, 0).sun.x < 0);
+assert.ok(Math.abs(flightAt(0.5, 35000).sun.length() - 1) < 1e-6);
+const japan = gunzipSync(
+  readFileSync(new URL("./public/japan-v1.bin", import.meta.url)),
+);
+assert.equal(japan.length, 3600 * 2400);
+function surfaceMetres(lon, lat) {
+  const x = Math.round((lon - 138) * 1200);
+  const y = Math.round((36 - lat) * 1200);
+  return 4000 * (japan[y * 3600 + x] / 255) ** 2;
+}
+assert.ok(surfaceMetres(138.727, 35.361) > 3600, "Fuji summit");
+assert.equal(surfaceMetres(138.9, 34.4), 0, "Open water off Izu");
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || chromium.executablePath(),
@@ -43,9 +60,22 @@ try {
   await page.locator(".scene[data-ready]").waitFor();
   console.log("Offline aircraft, starboard window and cockpit loaded");
   await button("Aircraft");
+  const loaded = new Set();
+  page.on("response", (response) => {
+    if (response.ok() && response.fromServiceWorker())
+      loaded.add(new URL(response.url()).pathname.split("/").pop());
+  });
   await button("3D terrain");
   const ground = page.locator(".terrain-surface");
   await ground.waitFor();
+  for (const asset of [
+    "marble-world.webp",
+    "marble-route.webp",
+    "marble-regions.webp",
+    "japan-v1.bin",
+  ]) {
+    assert.ok(loaded.has(asset), "Missing offline asset " + asset);
+  }
   const landscape = () => ground.evaluate((c) => c.toDataURL("image/jpeg"));
   const pacific = await landscape();
   await page.locator(".identity").click();

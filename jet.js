@@ -201,13 +201,28 @@ export function makeJet() {
   }
   pod(-2, -1.27, 0, 11, 2.03, 3.8, white);
   const foil = paint(1024, 512, (c) => {
-    c.fillStyle = "#c5cfda";
+    const aluminium = c.createLinearGradient(0, 0, 1024, 0);
+    aluminium.addColorStop(0, "#a0afc1");
+    aluminium.addColorStop(0.35, "#d2dae4");
+    aluminium.addColorStop(1, "#e5ecf1");
+    c.fillStyle = aluminium;
     c.fillRect(0, 0, 1024, 512);
     c.fillStyle = "#e4eaf1";
     c.fillRect(0, 0, 1024, 122);
     c.fillRect(0, 409, 1024, 103);
     c.fillStyle = "#8c9aad";
     c.fillRect(0, 233, 1024, 46);
+    // Panel joins, fastener rows and access hatches are visible at window scale.
+    for (let x = 112; x < 965; x += 44) {
+      c.fillStyle = "#384d652e";
+      c.fillRect(x, 285, 0.8, 110);
+      c.fillStyle = "#36435255";
+      for (let y = 293; y < 392; y += 5) c.fillRect(x+2, y, 0.9, 1);
+      c.strokeStyle = "#34445365";
+      c.beginPath();
+      c.roundRect(x + 14, 334, 15, 10, 4);
+      c.stroke();
+    }
     c.strokeStyle = "#57667a";
     c.lineWidth = 1;
     for (let i = 0; i < 1024; i += 64) {

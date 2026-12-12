@@ -234,6 +234,24 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
     const fill = new T.DirectionalLight(0xfff2e5, 0.5);
     fill.position.set(-20, 10, 50);
     scene.add(fill);
+    if (terrain) {
+      // Keep the shadow camera tight around the 67 m aircraft.
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFShadowMap;
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      Object.assign(sun.shadow.camera, {
+        left: -38, right: 38, top: 38, bottom: -38, near: 45, far: 150,
+      });
+      sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.bias = -0.00035;
+      sun.shadow.normalBias = 0.055;
+      jet.traverse((part) => {
+        if (part.isMesh) part.castShadow = part.receiveShadow = true;
+      });
+      fill.color.setHex(0xb9d5ff);
+      fill.intensity = 0.38;
+    }
     let yaw = terrain ? -0.51 : -0.72,
       pitch = terrain ? 0.096 : 0.24,
       last,
@@ -355,6 +373,16 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
       camera.updateProjectionMatrix();
       if (terrain && w && h) {
         lastFlight = state.current.flight;
+        // Rotate the terrain's east/up/south frame into forward/up/right.
+        const { course, sun: light } = lastFlight;
+        const sin = Math.sin(course), cos = Math.cos(course);
+        sun.position.set(
+          light.x * sin - light.z * cos,
+          light.y,
+          light.x * cos + light.z * sin,
+        ).multiplyScalar(100);
+        sun.color.setRGB(1, 0.65 + light.y * 0.31, 0.39 + light.y * 0.52);
+        sun.intensity = 1.9 + light.y * 0.35;
         const look = camera.getWorldDirection(dir);
         terrain.view(
           lastFlight,
@@ -384,6 +412,7 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
         m.material?.map?.dispose();
         m.material?.dispose();
       });
+      sun.shadow.dispose();
       terrain?.canvas.remove();
       // A remounted renderer reuses this WebGL context after a seat change.
       const gl = renderer.getContext();
