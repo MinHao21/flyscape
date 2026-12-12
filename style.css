@@ -207,11 +207,13 @@ canvas:active {
   height: auto;
   border-radius: 24% / 35%;
   box-shadow:
-    inset 0 0 30px #08142480,
-    0 0 0 13px #23354b,
-    0 0 0 28px #486079,
-    0 0 0 32px #202e44,
-    0 0 0 45vmax #142337;
+    inset 0 2px 5px #000a, inset 0 0 24px #04111c85,
+    inset 0 0 3px 2px #bfdeff77,
+    0 0 0 4px #101826, 0 0 0 7px #516171, 0 0 0 9px #182330,
+    0 2px 3px 12px #acb6bb, 0 3px 11px 21px #6a7783,
+    0 6px 2px 27px #404e61, 0 7px 13px 32px #1e2c40,
+    0 22px 75px 68px #526172, 0 0 0 45vmax #243445;
+  background: linear-gradient(114deg,#d8f4ff1f 2%,transparent 24%,transparent 72%,#d3e5ff0d 88%,transparent 94%);
 }
 .sky.port {
   object-position: 86% center;

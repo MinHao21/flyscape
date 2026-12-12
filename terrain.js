@@ -1,4 +1,5 @@
 import * as T from "three";
+import { vapour, weatherPass } from "./weather.js";
 import { geoInterpolate } from "d3-geo";
 
 export const departure = [101.71, 2.74];
@@ -96,16 +97,19 @@ export async function loadRelief(signal) {
     imagery("marble-world.webp", 2560, 1280, signal),
     imagery("marble-route.webp", 2048, 2048, signal),
     imagery("marble-regions.webp", 1024, 3072, signal),
+    imagery("kanto-s2.webp", 4096, 2688, signal),
+    grid("vapour.bin", 96 ** 3, signal),
+    imagery("shores-s2.webp", 2048, 4096, signal),
   ]);
   const failed = loaded.find((item) => item.status === "rejected");
   if (failed || signal.aborted) {
     for (const item of loaded) item.value?.close?.();
     throw failed?.reason ?? signal.reason;
   }
-  const [bytes, japan, globalMap, route, regions] = loaded.map(
+  const [bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores] = loaded.map(
     (item) => item.value,
   );
-  cached = { bytes, japan, globalMap, route, regions };
+  cached = { bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores };
   return cached;
 }
 
@@ -163,7 +167,7 @@ const vertexShader =
       // Tangent plane in km. Concentrate vertices near the viewer and bend
       // the mesh over the horizon with a spherical Earth of radius 6371 km.
       vec2 q = position.xy;
-      vec2 span = q * (36. + 150. * q * q + 289. * q * q * q * q * q * q);
+      vec2 span = q * (74. + 63. * q * q + 338. * pow(abs(q),vec2(11.)));
       vec3 n = normalize(vec3(span, 6371.));
       geo = basis * n;
       float height = max(0., heightAt(degreesAt(geo)));
@@ -187,9 +191,9 @@ const atmosphere = `
   }
   uniform vec3 sunDir;
   vec3 hazeColor(vec3 ray){
-    float warmth=1.-smoothstep(.12,.67,sunDir.y);
-    float glow=pow(max(0.,dot(ray,sunDir)),4.);
-    return mix(vec3(.82,.90,.98),vec3(1.,.785,.59),warmth*(.5+.5*glow));
+    float warmth=1.-smoothstep(.10,.61,sunDir.y);
+    float glow=pow(max(0.,dot(ray,sunDir)),3.);
+    return mix(vec3(.78,.865,.94),vec3(1.04,.75,.51),warmth*(.53+.5*glow));
   }
   float cloudField(vec2 p){
     float base=noise(.077*p);
@@ -207,12 +211,16 @@ const skyShader =
     vec3 ray=normalize(direction);
     float h=max(0.,ray.y+sqrt(2.*altitude/6371.));
     float glow=max(0.,dot(ray,sunDir));
-    vec3 tint=mix(hazeColor(ray),vec3(.32,.64,.94),smoothstep(0.,.30,h));
-    tint=mix(tint,vec3(.026,.16,.42),smoothstep(.12,.91,h));
-    vec2 p=ray.xz/max(.014,h);
-    float cirrus=cloudField(p*vec2(9.,44.));
-    tint=mix(tint,vec3(1.,.966,.925),smoothstep(.51,.83,cirrus)*.52*smoothstep(.015,.17,h));
-    tint+=vec3(1.,.81,.57)*(.23*pow(glow,15.)+.52*pow(glow,150.)+smoothstep(.99990,.99998,glow));
+    float dusk=1.-smoothstep(.12,.64,sunDir.y);
+    vec3 upper=mix(vec3(.16,.48,.78),vec3(.15,.41,.74),dusk);
+    vec3 tint=mix(hazeColor(ray),upper,1.-exp(-h*(7.4+altitude*.17)));
+    tint=mix(tint,vec3(.018,.116,.31),smoothstep(.21,1.,h));
+    // High, thin ice cloud above the separate cumulus volume.
+    vec2 p=ray.xz/max(.022,h);
+    float ice=cloudField(p*vec2(2.,5.5)+noise(p*1.5)*1.7);
+    float wisps=noise(p*vec2(4.,11.)+ice*2.);
+    tint=mix(tint,vec3(1.,.91,.84),smoothstep(.48,.8,ice)*(.13+.34*wisps)*smoothstep(.01,.12,h));
+    tint+=vec3(1.,.68,.32)*(.16*pow(glow,9.)+.31*pow(glow,110.)+.34*pow(glow,1500.)+.8*pow(glow,32000.));
     gl_FragColor=vec4(tint,1.);
   }
 `;
@@ -221,6 +229,9 @@ const fragmentShader =
   elevation +
   atmosphere +
   `
+  ${vapour}
+  uniform sampler2D kantoMap;
+  uniform sampler2D shoreMap;
   uniform sampler2D blueMarble;
   uniform sampler2D southeast;
   uniform sampler2D areas;
@@ -247,6 +258,21 @@ const fragmentShader =
     float h=heightAt(ll);
     vec2 km=ll*vec2(93.,111.);
     vec3 photo=satellite(ll);
+    #ifndef PLANET
+      vec2 area=vec2(ll.x-138.05,35.96-ll.y)/vec2(2.80,1.52);
+      vec3 fine=texture2D(kantoMap,area).rgb;
+      float blend=insetWeight(area);
+      photo=mix(photo,fine,blend);
+      // Two local 10 m patches. West Izu in the upper half, Haneda below.
+      float bay=step(35.2,ll.y);
+      vec2 coastalNW=mix(vec2(138.67,35.02),vec2(139.70,35.58),bay);
+      vec2 coastal=(ll-coastalNW)/vec2(.22,-.18);
+      vec3 port=texture2D(shoreMap,vec2(coastal.x,(coastal.y+bay)*.5)).rgb;
+      float weight=insetWeight(coastal);
+      photo=mix(photo,port,weight);
+      float closeDetail=1.-smoothstep(.008,.052,length(fwidth(km)));
+
+    #endif
     vec3 color;
     if(h<=0.) {
       float shelf=exp(h*4.);
@@ -254,13 +280,17 @@ const fragmentShader =
       color+=vec3(.07,.14,.16)*exp(52.*h);
       #ifndef PLANET
         vec3 ray=normalize(local-cameraPosition);
-        vec2 waves=km*vec2(6.,32.);
-        float ripples=noise(waves)*.45+noise(waves*2.3)*.25+noise(km*2.7)*.3;
-        vec3 refl=reflect(ray,normalize(vec3(.045*(ripples-.5),1.,.04*(noise(km*9.)-.5))));
+        vec2 waves=km*vec2(3.,15.);
+        float ripples=noise(waves)*.44+noise(waves*2.33)*.31+noise(km*2.7)*.25;
+        vec3 refl=reflect(ray,normalize(vec3(.048*(ripples-.5),1.,.031*(noise(km*14.)-.5))));
         float glint=max(0.,dot(refl,sunDir));
-        color=mix(color,hazeColor(ray),.38*pow(1.-abs(ray.y),3.));
-        color+=vec3(1.,.82,.55)*(pow(glint,100.)*.3+pow(glint,650.)*.95);
-        color+=.083*(ripples-.5)+.035*noise(km*.19);
+        float grazing=1.-abs(refl.y);
+        float streak=noise(km*vec2(.31,1.14));
+        vec3 deep=mix(vec3(.017,.122,.216),vec3(.044,.289,.36),shelf);
+        color=mix(deep,vec3(.24,.46,.58),.09+.08*streak+.09*ripples);
+        color=mix(color,mix(vec3(.24,.48,.71),hazeColor(ray),pow(grazing,9.)),.16+.49*pow(grazing,4.));
+        color+=vec3(1.,.75,.44)*(pow(glint,42.)*.18+pow(glint,260.)*.56+pow(glint,1650.)*1.35);
+        color+=.046*(ripples-.5)+.024*(streak-.5);
       #endif
     } else {
       float stepDeg=mix(.01667,.00094,japanWeight(ll));
@@ -279,11 +309,15 @@ const fragmentShader =
         color*=1.08;
       #else
         float grain=noise(km*23.)*.24+noise(km*4.)*.34+noise(km*1.85)*.42;
-        color+=(grain-.5)*.17;
-        float snow=smoothstep(2.45,3.1,h+.52*grain);
-        color=mix(color,vec3(.96,.98,1.),snow);
-        color*=vec3(.52,.60,.75)+lit*vec3(1.04,.87,.63);
-        color+=vec3(.045,.05,.068)*(1.-lit);
+        color*=1.+closeDetail*(.34-.27*weight)*(noise(km*84.)-.5);
+        color+=(grain-.5)*.098;
+        float snow=smoothstep(2.4,3.1,h+.55*grain);
+        color=mix(color,vec3(.94,.96,1.),snow*.92);
+        vec3 diffuse=mix(vec3(.53,.65,.84),vec3(.57,.69,.86),sunDir.y);
+        color*=diffuse+lit*vec3(1.23,.96,.73);
+        color+=vec3(.035,.048,.069)*(1.-lit);
+        // Dark water pixels along the source coastline prevent a green fringe.
+        color=mix(color,vec3(.13,.26,.34),blend*(1.-smoothstep(.015,.086,max(photo.r,photo.g)))*(1.-smoothstep(.001,.012,h)));
       #endif
     }
     #ifdef PLANET
@@ -293,23 +327,25 @@ const fragmentShader =
     #else
       vec3 ray=normalize(local-cameraPosition);
       float dist=length(local-cameraPosition);
-      color=mix(color,vec3(.245,.46,.76),.60*(1.-exp(-dist/80.)));
-      // Cloud shadows and tops use the same world-anchored field.
-      if (cameraPosition.y>2.4 && local.y<2.4) {
-        float cover=smoothstep(2.4,3.,cameraPosition.y)*(1.-smoothstep(1.8,2.4,local.y));
-        float t=(cameraPosition.y-2.4)/(cameraPosition.y-local.y);
-        vec2 footprint=km+vec2(-local.x,local.z)*(1.-t);
-        float shadow=noise((km+vec2(sunDir.x,-sunDir.z)*2.4/max(.3,sunDir.y))*.077);
-        color*=1.-.19*smoothstep(.54,.92,shadow)*cover;
-        float billow=cloudField(footprint);
-        float opacity=smoothstep(.58,.73,billow)*cover;
-        float glow=smoothstep(.56,.85,billow);
-        vec3 clouds=mix(vec3(.56,.67,.84),vec3(1.,.985,.935),glow);
-        color=mix(color,clouds,opacity*(1.-smoothstep(35.,112.,dist*t)));
-      }
-      color=mix(color,hazeColor(ray),1.-exp(-pow(dist/153.,1.75)));
+      // On the two local tiles the shoreline is finer than the DEM. Retain
+      // quays, vessels and runways instead of clipping them to the 90 m grid.
+      float low=weight*(1.-smoothstep(.002,.026,h));
+      float pier=smoothstep(.054,.11,max(port.r,port.g*.72));
+      vec3 pavement=pow(port,vec3(.77))*vec3(.97,.92,.84);
+      vec3 sea=h<=0.?color:vec3(.094,.246,.347);
+      color=mix(color,mix(sea,pavement,pier),low);
+      float cover=shade(origin+local,sunDir);
+      color*=1.-.29*cover;
+      vec3 air=mix(vec3(.33,.57,.84),vec3(.54,.61,.75),1.-smoothstep(.1,.5,sunDir.y));
+      float heightFog=exp(-.31*max(0.,h));
+      color=mix(color,air,1.-exp(-dist*.014*heightFog));
+      color=mix(color,hazeColor(ray),1.-exp(-pow(dist/111.,1.65)*heightFog));
+      color+=vec3(1.,.62,.34)*.21*pow(max(0.,dot(sunDir,ray)),9.);
+      gl_FragColor=vec4(color,min(1.,dist*.01));
     #endif
-    gl_FragColor=vec4(color,1.);
+    #ifdef PLANET
+      gl_FragColor=vec4(color,1.);
+    #endif
   }
 `;
 
@@ -322,7 +358,7 @@ function texture(bytes, w, h, wrap = false) {
 }
 
 export function createTerrain(
-  { bytes, japan, globalMap, route, regions },
+  { bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores },
   fail,
 ) {
   const renderer = new T.WebGLRenderer({
@@ -345,10 +381,20 @@ export function createTerrain(
   }
   const blueMarble = map(globalMap),
     southeast = map(route),
-    areas = map(regions);
+    areas = map(regions),
+    kantoMap = map(kanto),
+    shoreMap = map(shores);
+  shoreMap.anisotropy = kantoMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   blueMarble.wrapS = T.RepeatWrapping;
   const sunDir = { value: new T.Vector3() };
   const basis = new T.Matrix3();
+  const skyUniforms = {
+    sunDir,
+    altitude: { value: 0 },
+    frustum: { value: new T.Vector2() },
+    orientation: { value: new T.Matrix3() },
+  };
+  const weather = weatherPass(vapourBytes, skyUniforms);
   function surface(geometry, defines) {
     const material = new T.ShaderMaterial({
       vertexShader,
@@ -362,6 +408,9 @@ export function createTerrain(
         blueMarble: { value: blueMarble },
         southeast: { value: southeast },
         areas: { value: areas },
+        kantoMap: { value: kantoMap },
+        shoreMap: { value: shoreMap },
+        ...weather.shared,
         sunDir,
       },
     });
@@ -369,7 +418,7 @@ export function createTerrain(
     mesh.frustumCulled = false;
     return mesh;
   }
-  const patch = surface(new T.PlaneGeometry(2, 2, 256, 256), {});
+  const patch = surface(new T.PlaneGeometry(2, 2, 384, 384), {});
   const earth = surface(new T.SphereGeometry(1, 384, 192), { PLANET: 1 });
   const camera = new T.PerspectiveCamera(50, 1, 0.04, 800);
   const orbit = new T.OrthographicCamera(-1.04, 1.04, 1.04, -1.04, 0.01, 6);
@@ -379,12 +428,7 @@ export function createTerrain(
     new T.ShaderMaterial({
       depthWrite: false,
       depthTest: false,
-      uniforms: {
-        sunDir,
-        altitude: { value: 0 },
-        frustum: { value: new T.Vector2() },
-        orientation: { value: new T.Matrix3() },
-      },
+      uniforms: skyUniforms,
       vertexShader: `varying vec3 direction; uniform vec2 frustum; uniform mat3 orientation;
         void main(){ direction=orientation*vec3(position.xy*frustum,-1.);gl_Position=vec4(position.xy,0.,1.); }`,
       fragmentShader: skyShader,
@@ -452,8 +496,7 @@ export function createTerrain(
       uniforms.orientation.value.setFromMatrix4(camera.matrixWorld);
       const half = Math.tan((fov * rad) / 2);
       uniforms.frustum.value.set(half * camera.aspect, half);
-      renderer.render(sky, camera);
-      renderer.render(patch, camera);
+      weather.draw(renderer, camera, flight, width, height, sky, patch);
       previous = key;
       return canvas;
     },
@@ -469,6 +512,9 @@ export function createTerrain(
       blueMarble.dispose();
       southeast.dispose();
       areas.dispose();
+      kantoMap.dispose();
+      shoreMap.dispose();
+      weather.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

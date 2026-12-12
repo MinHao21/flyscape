@@ -24,7 +24,12 @@ try {
   await snap("home");
   await click("Enter flight");
   await click("Pause");
+  await p.locator(".terrain-surface").waitFor();
+  await p.getByRole("button", { name: "Flyby · Change angle" }).waitFor();
   await snap("flight");
+  // Keep coverage of the original static scenery and saved photo memories.
+  await click("3D terrain");
+  await p.locator(".sky").waitFor();
   await size(390, 844);
   await click("Window");
   const scenery = () =>

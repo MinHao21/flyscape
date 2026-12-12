@@ -2,7 +2,7 @@
 
 A local-first web prototype for desktop and mobile browsers, using a fictionalized MH88 journey from Kuala Lumpur to Tokyo. Built with React, Three.js and D3. No API keys or paid services are needed.
 
-[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1#Fly) · [Footprints](https://minhao21.github.io/flyscape/#Footprints) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
+[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1&angle=Chase#Fly) · [Footprints](https://minhao21.github.io/flyscape/#Footprints) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
 
 ![Flyscape home with a simulated Kuala Lumpur to Tokyo flight over Mount Fuji](design/home.jpg)
 
@@ -46,9 +46,9 @@ Open http://localhost:3000. The production preview includes a service worker. Wa
 
 ## 3D terrain
 
-On Fly, turn on **3D terrain**. Open **MH88** to jump to a paused view near the Malay Peninsula, Taiwan’s east coast, Mount Fuji or Tokyo Bay. Drag to orbit the aircraft or change the direction you look out of the window. Cockpit faces along the course. Globe lets you rotate the terrain and route together. The [terrain link](https://minhao21.github.io/flyscape/?terrain=1#Fly) starts near Fuji. Saved virtual memories remember which scenery was active. Older entries use the original fixed scenery.
+Fly starts in **3D terrain** on supported devices. Tap the camera name to cycle between Flyby, Chase and Aerial. Disable terrain or use `?terrain=0#Fly` to return to fixed scenery. Open **MH88** to jump to a paused view near the Malay Peninsula, Taiwan’s east coast, Mount Fuji or Tokyo Bay. Drag to orbit the aircraft or change the direction you look out of the window. Cockpit faces along the course. Globe lets you rotate the terrain and route together. The [terrain link](https://minhao21.github.io/flyscape/?terrain=1#Fly) starts near Fuji. Virtual memories store the selected preset in the optional `memory.angle` field. Earlier 3D memories open in Chase and earlier photo entries retain their scenery. Manual drag and zoom are temporary.
 
-The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches about 8.4 MiB of terrain and imagery with the app. No map credentials or location queries are needed. Terrain requires WebGL2, WebP bitmap decoding and browser gzip decompression. If any are unavailable, the original views remain usable.
+The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches about 11.8 MiB of terrain, imagery and cloud data with the app. No map credentials or location queries are needed. Terrain requires WebGL2, WebP bitmap decoding and browser gzip decompression. If any are unavailable, the original views remain usable.
 
 Elevation comes from [NOAA ETOPO1 Ice Surface, grid registered](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO1/data/ice_surface/grid_registered/georeferenced_tiff/ETOPO1_Ice_g_geotiff.zip), Amante & Eakins (2009), [doi:10.7289/V5C8276M](https://doi.org/10.7289/V5C8276M). The derived grid uses 6 arc minutes globally and 1 arc minute from 96°E to 146°E and 3°S to 40°N. These are approximately 11 km and 1.85 km at the equator. To regenerate the committed pack, extract the linked TIFF and run `node build-relief.mjs /path/to/ETOPO1_Ice_g_geotiff.tif` with GDAL installed on a little-endian system.
 
@@ -59,6 +59,35 @@ To rebuild these assets on a little-endian machine with Node 22 and GDAL, run `n
 - The five unzipped [SRTM3 Eurasia](https://srtm.kurviger.de/SRTM3/Eurasia/) HGT tiles N34E138, N34E139, N35E138, N35E139 and N35E140.
 - The JPEGs from `https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_NextGeneration/default/500m/{z}/{row}/{col}.jpeg`, saved as `{z}-{row}-{col}.jpeg`. At level 2 use rows 0–2 and columns 0–4. At level 4 use rows 2–5 and columns 15–18. At level 7 use three 2×2 groups starting at row/column 23/141, 29/133 and 38/124.
 
+**Contains modified Copernicus Sentinel data (2025).** The in-flight Kanto texture is a reprojected, resampled mosaic of six Sentinel-2B L2A true-colour tiles from 11 January 2025. Source [Copernicus Sentinel data](https://dataspace.copernicus.eu/terms-and-conditions) via [Earth Search and AWS Open Data](https://registry.opendata.aws/sentinel-2-l2a-cogs/). The winter scene and simulated flight clock do not depict current conditions. Pixel spacing is roughly 60 m in the regional layer and 10 m over two small patches at western Izu and Haneda. These are surface images. Elevations still come from SRTM. Details elsewhere still use the lower-resolution NASA imagery.
+
+To reproduce the new offline assets with GDAL 3.6+ and Node, use the following from the project root. The 40 m overviews avoid downloading the entire source scenes on range-capable servers.
+
+```sh
+work=$(mktemp -d)
+for tile in TE UE VE TD UD VD; do
+  src="https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/54/S/$tile/2025/1/S2B_54S${tile}_20250111_0_L2A/TCI.tif"
+  GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR gdal_translate -ovr 1 "/vsicurl/$src" "$work/$tile-40.tif"
+done
+gdalwarp -t_srs EPSG:4326 -te 138.05 34.44 140.85 35.96 -ts 4096 2688 -srcnodata 0 -r bilinear "$work"/*-40.tif "$work/izu.tif"
+gdal_translate -of WEBP -co QUALITY=86 "$work/izu.tif" public/kanto-s2.webp
+for tile in TD UE; do
+  if [ "$tile" = TD ]; then
+    area="138.67 34.84 138.89 35.02"
+    top=4096
+  else
+    area="139.70 35.40 139.92 35.58"
+    top=2048
+  fi
+  src="https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/54/S/$tile/2025/1/S2B_54S${tile}_20250111_0_L2A/TCI.tif"
+  GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR gdalwarp -t_srs EPSG:4326 -te $area -ts 2048 2048 -srcnodata 0 -r bilinear "/vsicurl/$src" "$work/local-$tile.tif"
+  gdal_translate -a_ullr 0 "$top" 2048 "$((top-2048))" -of VRT "$work/local-$tile.tif" "$work/$tile.vrt"
+done
+gdalbuildvrt "$work/shores.vrt" "$work/TD.vrt" "$work/UE.vrt"
+gdal_translate -of WEBP -co QUALITY=88 "$work/shores.vrt" public/shores-s2.webp
+node build-clouds.mjs
+```
+
 The globe exaggerates relief. The in-flight camera stays at least 450 m above sea level to avoid clipping at demo airports. The mesh and compression smooth peaks and coastlines. Clouds, snow and lighting are illustrative. Sun direction uses the demo clock and a fixed seasonal declination. The demo has no live tracking, current satellite feeds, airport buildings or live weather and is unsuitable for navigation.
 
 ## Storage and trust boundaries
@@ -68,7 +97,7 @@ The journal, screenshots, saved itinerary and demo allowance use browser localSt
 ## Modules and limitations
 
 - app.jsx manages the simulation clock, playback, camera state and app controls. Notifications are in-app examples only.
-- jet.js models the aircraft. Scene.jsx renders the jet over fixed scenery or a georeferenced surface from terrain.js. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
+- jet.js models the aircraft and approximates sky reflections on physically based materials. weather.js renders a bounded cloud layer with terrain occlusion, approximate self-shadowing and a separate lower-resolution ray marching pass. Scene.jsx renders the jet over fixed scenery or a georeferenced surface from terrain.js. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
 - FlightDeck.jsx draws simulated altitude in feet and the demo heading on a generated cockpit image. Terrain mode replaces the windshield view. The remaining gauges are illustrative. The B2 concept embeds static previews for each side and seating zone.
 - Panels.jsx contains journal, trip planner, settings and discovery views. Vault.jsx handles encrypted references. offline.mjs generates a cache for the production static shell plus sample assets only.
 - Airport coordinates extracted from the public-domain OurAirports airports.csv dataset (https://ourairports.com/data/). Only IATA codes and rounded coordinates are bundled.

@@ -122,6 +122,16 @@ export default function FlightDeck({ feet, heading, zoom, reset, terrain, flight
         ctx.save();
         ctx.clip(glass);
         ctx.drawImage(terrain.view(flight, 0, -0.085, 26, 1672, 360), 0, 0, 1672, 360);
+        // Low-contrast glare and the dark edge of the windshield seal.
+        const tint = ctx.createLinearGradient(0, 0, 0, 348);
+        tint.addColorStop(0, "#17375638");
+        tint.addColorStop(0.58, "#72bdd709");
+        tint.addColorStop(1, "#11223646");
+        ctx.fillStyle = tint;
+        ctx.fillRect(0, 0, 1672, 360);
+        ctx.strokeStyle = "#1925358a";
+        ctx.lineWidth = 7;
+        ctx.stroke(glass);
         ctx.restore();
       }
       instruments(ctx, feet, heading);

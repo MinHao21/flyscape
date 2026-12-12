@@ -54,7 +54,7 @@ try {
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   const url = process.env.FLYSCAPE_TEST_URL || "http://localhost:3000/";
-  await page.goto(new URL("#Fly", url).href);
+  await page.goto(new URL("?terrain=0#Fly", url).href);
   await button("Pause");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);
@@ -87,11 +87,21 @@ try {
     "marble-route.webp",
     "marble-regions.webp",
     "japan-v1.bin",
+    "kanto-s2.webp",
+    "shores-s2.webp",
+    "vapour.bin",
   ]) {
     assert.ok(loaded.has(asset), "Missing offline asset " + asset);
   }
   const landscape = () => ground.evaluate((c) => c.toDataURL("image/jpeg"));
   const pacific = await landscape();
+  await button("Flyby · Change angle");
+  await button("Chase · Change angle");
+  await page.waitForFunction(
+    (before) => document.querySelector(".terrain-surface").toDataURL("image/jpeg") !== before,
+    pacific,
+  );
+  await button("Aerial · Change angle");
   await page.locator(".identity").click();
   await button("Mount Fuji");
   await page.waitForFunction(
@@ -105,6 +115,7 @@ try {
       before,
     pacific,
   );
+  await page.getByRole("button", { name: "Chase · Change angle" }).waitFor();
   await button("Window");
   const right = await landscape();
   await button("Seat 23K · Change seat");
@@ -119,6 +130,8 @@ try {
   await button("Replay memory");
   await button("Pause");
   await ground.waitFor();
+  await button("Aircraft");
+  await page.getByRole("button", { name: "Chase · Change angle" }).waitFor();
   await button("Cockpit");
   await page.locator(".scene[data-ready]").waitFor();
   await button("Globe");

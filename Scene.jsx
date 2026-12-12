@@ -200,13 +200,13 @@ export function Globe({ p = 0, zoom = 1, reset = 0, paths = null, terrain = null
     />
   );
 }
-export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnavailable }) {
+export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, angle, onUnavailable }) {
   const ref = useRef(null),
     state = useRef({}),
     [fallback, setFallback] = useState(false);
   const sideName =
     cam !== "Window" ? "" : seat.endsWith("A") ? "port" : "starboard";
-  state.current = { paused, zoom, flight };
+  state.current = { paused, zoom, flight, angle };
   useEffect(() => {
     const el = ref.current;
     let renderer;
@@ -225,10 +225,10 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
     if (terrain) el.before(terrain.canvas);
     setFallback(false);
     const scene = new T.Scene(),
-      jet = makeJet(),
+      sun = new T.DirectionalLight(0xffedd5, 2.04),
+      jet = makeJet(sun.position),
       camera = new T.PerspectiveCamera(26, 1, 0.09, 1500);
-    scene.add(jet, new T.HemisphereLight(0xeaf4ff, 0x889dce, 1.66));
-    const sun = new T.DirectionalLight(0xffedd5, 2.04);
+    scene.add(jet, new T.HemisphereLight(0xeaf5ff, 0x6983a2, 1.84));
     sun.position.set(-60, 80, -30);
     scene.add(sun);
     const fill = new T.DirectionalLight(0xfff2e5, 0.5);
@@ -252,22 +252,38 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
       fill.color.setHex(0xb9d5ff);
       fill.intensity = 0.38;
     }
-    let yaw = terrain ? -0.51 : -0.72,
-      pitch = terrain ? 0.096 : 0.24,
+    let currentAngle, front, above, yaw, pitch, initial,
       last,
       time = 0,
       frame,
       prev = 0,
       dirty = true,
       lastFlight,
+      from,
+      changedAt = 0,
+      moving = false,
+      fence,
       z = 0;
     const side = sideName === "port" ? -1 : 1;
     const seatX = 22 - (parseInt(seat, 10) - 1) * 1.1;
-    if (cam === "Window") {
-      yaw = 0;
-      pitch = terrain ? -0.06 : 0.09;
+    function preset(name) {
+      currentAngle = name;
+      front = terrain && name === "Flyby";
+      above = terrain && name === "Aerial";
+      yaw = front ? .86 : above ? -.98 : terrain ? -.51 : -.72;
+      pitch = front ? -.048 : above ? .49 : terrain ? .107 : .24;
+      // Frame Haneda on the Tokyo Bay demo stop without changing the flight.
+      if (above && Math.abs(state.current.flight.lon - 139.794) < .035) {
+        yaw = -.158;
+        pitch = .29;
+      }
+      if (cam === "Window") {
+        yaw = 0;
+        pitch = terrain ? .018 : .09;
+      }
+      initial = [yaw, pitch];
+      dirty = true;
     }
-    const initial = [yaw, pitch];
     function turn(x, y) {
       yaw += x;
       pitch = T.MathUtils.clamp(pitch + y, -1.22, 1.22);
@@ -309,13 +325,23 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
     el.onlostpointercapture = () => (last = null);
     function render(t) {
       frame = requestAnimationFrame(render);
+      if (currentAngle !== state.current.angle) preset(state.current.angle);
       if (
         !dirty &&
         z === state.current.zoom &&
         (!terrain || lastFlight === state.current.flight) &&
-        (state.current.paused || t - prev < 42)
+        (state.current.paused ? !moving : t - prev < 42)
       )
         return;
+      // Never queue interpolated frames behind a busy mobile GPU.
+      const gl = terrain && terrain.canvas.getContext("webgl2");
+      if (terrain && (!gl || gl.isContextLost())) return;
+      if (fence) {
+        if (!dirty && !state.current.paused && z === state.current.zoom &&
+            gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) return;
+        gl.deleteSync(fence);
+        fence = null;
+      }
       time += Math.min(60, t - prev) * (state.current.paused ? 0 : 0.001);
       prev = t;
       dirty = false;
@@ -330,17 +356,17 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
       );
       camera.clearViewOffset();
       if (cam === "Aircraft") {
-        camera.fov = 26;
+        camera.fov = above ? 51 : 26;
         camera.position.copy(
           dir.multiplyScalar(
             Math.max(
-              112,
+              above ? 102 : 112,
               w < 371
                 ? 190 / camera.aspect
                 : small
-                  ? 153 / camera.aspect
-                  : 253 / camera.aspect,
-            ) / z,
+                  ? (front || above ? 181 : 153) / camera.aspect
+                  : 235 / camera.aspect,
+            ) / z * (above ? (small ? .56 : .79) : 1),
           ),
         );
         camera.lookAt(0, 1, 0);
@@ -348,11 +374,11 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
           w,
           h,
           -w * (w < 371 ? -0.01 : small ? 0.06 : 0.073),
-          -h * (small ? 0.08 : 0.032),
+          -h * (small ? 0.08 : above ? -.014 : 0.045),
           w,
           h,
         );
-        jet.rotation.x = 0.078 + Math.sin(time * 0.45) * 0.021;
+        jet.rotation.x = (front ? .155 : terrain ? .215 : .125) + Math.sin(time * 0.45) * 0.021;
         jet.position.y = Math.sin(time * 0.64) * 0.32;
       } else {
         camera.fov = (terrain && small ? 82 : 70) / z;
@@ -364,15 +390,28 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
         // Look past the leading edge from overwing rows. On a phone the
         // swept wing would otherwise fill the entire lower half of the view.
         const overWing = terrain && seatX >= -9 && seatX <= 4;
-        const aim = overWing ? (small ? -0.29 : -0.08) : bearing;
+        const aim = overWing ? (small ? -0.32 : -0.008) : bearing;
         const angle = T.MathUtils.clamp(aim - side * yaw, -1.2, 1.2);
-        camera.position.set(seatX, terrain ? 1.56 : 0.51, 3.08 * side);
+        camera.position.set(seatX, terrain ? 1.26 : 0.51, 3.08 * side);
         dir.set(-Math.sin(angle), Math.tan(pitch), side * Math.cos(angle));
         camera.lookAt(camera.position.clone().add(dir));
       }
       camera.updateProjectionMatrix();
       if (terrain && w && h) {
-        lastFlight = state.current.flight;
+        if (lastFlight !== state.current.flight) {
+          from = lastFlight;
+          lastFlight = state.current.flight;
+          changedAt = t;
+        }
+        const blend = (t - changedAt) / 1000;
+        moving = !state.current.paused && from && blend < 1 &&
+          Math.abs(lastFlight.lon - from.lon) < .16;
+        const sample = moving ? {
+          ...lastFlight,
+          lon: T.MathUtils.lerp(from.lon, lastFlight.lon, blend),
+          lat: T.MathUtils.lerp(from.lat, lastFlight.lat, blend),
+          altitude: T.MathUtils.lerp(from.altitude, lastFlight.altitude, blend),
+        } : lastFlight;
         // Rotate the terrain's east/up/south frame into forward/up/right.
         const { course, sun: light } = lastFlight;
         const sin = Math.sin(course), cos = Math.cos(course);
@@ -381,16 +420,17 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
           light.y,
           light.x * cos + light.z * sin,
         ).multiplyScalar(100);
-        sun.color.setRGB(1, 0.65 + light.y * 0.31, 0.39 + light.y * 0.52);
-        sun.intensity = 1.9 + light.y * 0.35;
+        sun.color.setRGB(1, 0.51 + light.y * 0.44, 0.24 + light.y * 0.65);
+        sun.intensity = 3.35 - light.y * .67;
         const look = camera.getWorldDirection(dir);
         terrain.view(
-          lastFlight,
+          sample,
           Math.atan2(look.z, look.x),
           Math.asin(look.y),
           camera.fov,
           w, h,
         );
+        if (gl && !gl.isContextLost()) fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       }
       renderer.render(scene, camera);
       const sky = el.parentElement.querySelector(".sky");
@@ -413,6 +453,7 @@ export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnava
         m.material?.dispose();
       });
       sun.shadow.dispose();
+      if (fence) terrain.canvas.getContext("webgl2")?.deleteSync(fence);
       terrain?.canvas.remove();
       // A remounted renderer reuses this WebGL context after a seat change.
       const gl = renderer.getContext();

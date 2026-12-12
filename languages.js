@@ -141,6 +141,10 @@ Cockpit|Kokpit|驾驶舱
 Window|Tingkap|舷窗
 Aircraft|Pesawat|飞机
 Globe|Globus|地球
+Flyby|Lintasan|迎面
+Chase|Susulan|侧后方
+Aerial|Udara|俯视
+Change angle|Tukar sudut|切换机位
 3D terrain|Bentuk muka bumi 3D|3D 地形
 Loading terrain|Memuatkan rupa bumi|正在加载地形
 3D terrain unavailable. Showing demo scenery.|Rupa bumi 3D tidak tersedia. Memaparkan pemandangan demo.|3D 地形暂不可用，已切换到演示风景。

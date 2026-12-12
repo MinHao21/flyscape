@@ -17,6 +17,7 @@ import {
   Maximize,
   Minimize,
   Camera,
+  Orbit,
   Volume2,
   VolumeX,
   Plus,
@@ -80,7 +81,9 @@ function route() {
   );
 }
 const duration = 23700;
-const terrainLink = new URLSearchParams(location.search).get("terrain") === "1";
+const query = new URLSearchParams(location.search);
+const terrainLink = query.get("terrain") !== "0";
+const angles = ["Flyby", "Chase", "Aerial"];
 const time = (n) =>
   (n >= 3600 ? Math.floor(n / 3600) + "h " : "") +
   String(Math.floor(n / 60) % 60).padStart(2, "0") +
@@ -146,6 +149,7 @@ function App() {
   const initials = (name.trim() || "JD").slice(0, 2).toUpperCase();
   const [cam, camera] = use("Aircraft"),
     [seat, sit] = use("23A"),
+    [angle, setAngle] = use(angles.includes(query.get("angle")) ? query.get("angle") : "Flyby"),
     [elapsed, seek] = use(terrainLink ? Math.round(duration * 0.967) : 20940),
     [requested, enableTerrain] = use(terrainLink),
     [terrain, setTerrain] = use(null),
@@ -268,7 +272,8 @@ function App() {
     key((k) => k + 1);
     close();
   }
-  function replay(t, c = "Aircraft", s = seat, relief = requested) {
+  function replay(t, c = "Aircraft", s = seat, relief = requested, shot = angle) {
+    setAngle(angles.includes(shot) ? shot : "Chase");
     enableTerrain(relief === true);
     seek(Number.isFinite(t) ? Math.max(0, Math.min(duration, t)) : 0);
     sit(typeof s === "string" && /^(7|12|19|23|28|34|41|48)[AK]$/.test(s) ? s : "23A");
@@ -285,7 +290,7 @@ function App() {
       original
         ? original.memory
         : snapshot || text || flying
-          ? { snapshot, text, elapsed, seat, cam, terrain: !!terrain }
+          ? { snapshot, text, elapsed, seat, cam, angle, terrain: !!terrain }
           : null,
     );
     show("New entry");
@@ -527,7 +532,7 @@ function App() {
               <FlightDeck feet={altitude} {...{ heading, zoom, reset, terrain, flight }} />
             ) : (
               <Scene
-                {...{ cam, seat, zoom, reset, terrain, flight }}
+                {...{ cam, seat, zoom, reset, terrain, flight, angle }}
                 onUnavailable={unavailable}
                 paused={paused || end || !!panel || reduce}
               />
@@ -640,6 +645,19 @@ function App() {
                     <MountainSnow size={21} />
                     Mount Fuji<span>3,776 m</span>
                   </button>
+                )}
+                {terrain && cam === "Aircraft" && (
+                  <Btn
+                    cls="seat glass"
+                    icon={Orbit}
+                    label={t(angle) + " · " + t("Change angle")}
+                    run={() => {
+                      setAngle(angles[(angles.indexOf(angle) + 1) % angles.length]);
+                      scale(1);
+                    }}
+                  >
+                    {t(angle)} <ChevronRight size={14} />
+                  </Btn>
                 )}
                 {cam === "Window" && (
                   <Btn
@@ -828,6 +846,7 @@ function App() {
                       <button key={label} onClick={() => {
                         seek(Math.round(part * duration));
                         pause(true);
+                        setAngle(label === "Mount Fuji" ? "Chase" : label === "Tokyo Bay" ? "Aerial" : "Flyby");
                         change(cam);
                       }}>
                         <MapPin size={15} />{t(label)}
@@ -862,7 +881,8 @@ function App() {
                   Flyscape is running a local demonstration of MH88. Flight
                   data, position, notifications and fares are simulated. 3D terrain
                   combines NOAA ETOPO1 and NASA SRTM elevations with NASA
-                  Blue Marble imagery from GIBS. Clouds and sunlight are simulated.
+                  Blue Marble imagery from GIBS. Contains modified Copernicus
+                  Sentinel data (2025) around Tokyo and Mount Fuji. Clouds and sunlight are simulated.
                   Turn off 3D terrain for fixed demo scenery.
                 </p>
                 <button className="cta" onClick={() => show("Flight details")}>
