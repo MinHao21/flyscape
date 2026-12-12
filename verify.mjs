@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "/usr/bin/chromium",
+  executablePath: process.env.CHROME_PATH || chromium.executablePath(),
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
@@ -14,7 +14,8 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
-  await page.goto("http://localhost:3000/#Fly");
+  const url = process.env.FLYSCAPE_TEST_URL || "http://localhost:3000/";
+  await page.goto(new URL("#Fly", url).href);
   await button("Pause");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await context.setOffline(true);

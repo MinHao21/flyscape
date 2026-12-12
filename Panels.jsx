@@ -229,7 +229,7 @@ export function Home({
       <div className="homegrid">
         <div className="hero">
           <div className="heroImage" />
-          <img className="jet" alt="" src="/Aircraft.png" />
+          <img className="jet" alt="" src={import.meta.env.BASE_URL + "Aircraft.png"} />
           <span className="badge">
             <i />
             {t("Demo flight")} · MH88

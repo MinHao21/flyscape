@@ -375,7 +375,7 @@ function App() {
     >
       <header>
         <button className="brand" onClick={() => navigate("Home")}>
-          <img src="/mark.svg" alt="" />
+          <img src={import.meta.env.BASE_URL + "mark.svg"} alt="" />
           Flyscape
         </button>
         <nav>
@@ -483,7 +483,7 @@ function App() {
               <Globe p={p} zoom={zoom} reset={reset} />
             ) : (
               <>
-                <img className="sky" alt="" src="/fuji.png" />
+                <img className="sky" alt="" src={import.meta.env.BASE_URL + "fuji.png"} />
                 <Scene
                   {...{
                     cam,
@@ -812,7 +812,7 @@ function App() {
             )}
             {panel === "Mount Fuji" && (
               <>
-                <img className="photo" src="/fuji.png" />
+                <img className="photo" src={import.meta.env.BASE_URL + "fuji.png"} />
                 <h3>Honshu, Japan · 3,776 m</h3>
                 <p>
                   Japan’s highest peak straddles Yamanashi and Shizuoka
@@ -896,5 +896,5 @@ function App() {
 createRoot(document.querySelector("#root")).render(<App />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
-    .register("/sw.js")
+    .register(import.meta.env.BASE_URL + "sw.js")
     .catch(() => console.warn("Offline support unavailable."));

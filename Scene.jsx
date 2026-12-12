@@ -364,7 +364,7 @@ export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
       {fallback && cam !== "Cockpit" && (
         <img
           className="fallback"
-          src={"/" + cam + ".png"}
+          src={import.meta.env.BASE_URL + cam + ".png"}
           alt="Static flight preview"
         />
       )}

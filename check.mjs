@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "/usr/bin/chromium",
+  executablePath: process.env.CHROME_PATH || chromium.executablePath(),
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
@@ -20,7 +20,7 @@ try {
     await p.screenshot({ path: "/tmp/fly-" + name + ".jpg", quality: 91 });
   };
   const size = (width, height) => p.setViewportSize({ width, height });
-  await p.goto("http://localhost:3000");
+  await p.goto(process.env.FLYSCAPE_TEST_URL || "http://localhost:3000/");
   await snap("home");
   await click("Enter flight");
   await click("Pause");

@@ -1,4 +1,4 @@
 {
- "name":"Flyscape · Flight experience","short_name":"Flyscape","start_url":"/","display":"standalone","background_color":"#091627","theme_color":"#0a1628",
- "icons":[{"src":"/mark.svg","sizes":"any","type":"image/svg+xml"}]
+ "name":"Flyscape · Flight experience","short_name":"Flyscape","start_url":"./","display":"standalone","background_color":"#091627","theme_color":"#0a1628",
+ "icons":[{"src":"mark.svg","sizes":"any","type":"image/svg+xml"}]
 }

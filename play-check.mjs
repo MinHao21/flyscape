@@ -40,10 +40,10 @@ for (let id of ["big", "sky"]) {
 }
 console.log("Game rules passed");
 const b = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "/usr/bin/chromium",
+  executablePath: process.env.CHROME_PATH || chromium.executablePath(),
   args: ["--enable-unsafe-swiftshader"],
 });
-const url = "http://localhost:3000/";
+const url = process.env.FLYSCAPE_TEST_URL || "http://localhost:3000/";
 const errors = [];
 async function setup(width, height) {
   const p = await b.newPage({ viewport: { width, height } });
@@ -56,7 +56,7 @@ async function setup(width, height) {
     console.error(e);
   });
   p.setDefaultTimeout(11000);
-  await p.goto(url + "#Play");
+  await p.goto(new URL("#Play", url).href);
   await p.waitForSelector(".games");
   return p;
 }

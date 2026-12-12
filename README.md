@@ -2,6 +2,8 @@
 
 A local-first web prototype for desktop and mobile browsers, using a fictionalized MH88 journey from Kuala Lumpur to Tokyo. Built with React, Three.js and D3. No API keys or paid services are needed.
 
+[Live web demo](https://minhao21.github.io/flyscape/) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
+
 ![Flyscape home with a simulated Kuala Lumpur to Tokyo flight over Mount Fuji](design/home.jpg)
 
 Flyscape explores how a traveler can follow a flight, switch camera perspectives, capture a view of Mount Fuji, and replay it later from a journal. The prototype also includes offline cabin games and a sample fare and itinerary flow.
@@ -47,7 +49,37 @@ The journal, screenshots, saved itinerary and demo allowance use browser localSt
 
 ## Checks
 
-With the production preview running and Chromium installed, run npm test for desktop and phone-sized interaction checks and node verify.mjs for offline and vault checks. Set CHROME_PATH if Chromium is not at /usr/bin/chromium. Screenshots go to /tmp.
+Install Playwright Chromium with `npx playwright install chromium` and start the production preview with `npm start` after building. Run these checks in another terminal.
+
+```sh
+npm test
+node verify.mjs
+node play-check.mjs
+```
+
+These scripts exercise desktop and mobile layouts, flight replay, the planner, offline mode, the travel vault and local games. Set `CHROME_PATH` to use an existing Chromium install. Output screenshots go to `/tmp`. Set `FLYSCAPE_BASE_PATH=/flyscape/` when building and starting the preview to test a project subpath, and set `FLYSCAPE_TEST_URL=http://localhost:3000/flyscape/` when running the checks.
+
+## Continuous integration and deployment
+
+The [Verify and deploy workflow](.github/workflows/ci.yml) runs the production build, browser checks and CodeQL security analysis on pull requests to `main` and on pushes to `main`. A successful build, test run and CodeQL run on `main` deploy the tested build to GitHub Pages. CodeQL findings appear in GitHub's Security tab. A successful scan run only confirms that the analysis completed.
+
+GitHub Pages must use **GitHub Actions** as its source under **Settings → Pages**. The workflow builds for the repository subpath and publishes the standalone concept under `/concept/` within that site. A failed run is visible in the Actions tab. After fixing the cause, push to `main` or run **Verify and deploy** manually on `main`.
+
+The [Codex PR review workflow](.github/workflows/codex-review.yml) independently reviews ready-for-review PRs whose branch is in this repository. Add an Actions secret named `OPENAI_API_KEY` to enable it. Set the optional repository variable `CODEX_REVIEW_MODEL` to select a model available to that key. Findings are available as the `codex-review` artifact on the Actions run. Forks still get the build, browser checks and CodeQL, and receive no Codex credentials. The Codex review does not apply patches or decide whether to deploy.
+
+## Code review
+
+See [AGENTS.md](AGENTS.md) for review scope, priorities and triage. In Codex CLI or desktop, use `/review` and choose the uncommitted changes, a specific commit or the PR base branch. From a terminal, use one command for the scope you are reviewing.
+
+```sh
+codex review --uncommitted -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'
+codex review --commit HEAD -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'
+codex review --base origin/main -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'
+```
+
+Replace `HEAD` with the commit SHA if reviewing an earlier change. Fetch the PR base branch before comparing if the local ref is stale. Use a separate review session. To select a dedicated reviewer, set `review_model` in your Codex configuration or pass `-c 'review_model="MODEL_ID"'` with a model available to your account. To increase reasoning for one run, add `-c 'model_reasoning_effort="high"'`.
+
+When Codex Code Review is connected to the repository, request a pass on a scoped draft PR with `@codex review`. For automation with separate Codex credentials, run `codex exec review --base origin/main --json -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'` and store the JSONL as a review artifact. Command completion alone does not mean the review found no issues. Review the findings before starting a separate repair task.
 
 ## Roadmap
 
