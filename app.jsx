@@ -1,3 +1,4 @@
+import Atlas from "./Atlas.jsx";
 import Footprints from "./Footprints.jsx";
 import PlayHub from "./Play";
 import { usePeer } from "./Room";
@@ -75,7 +76,7 @@ const nav = [
 ];
 function route() {
   return (
-    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints"].find(
+    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints", "Atlas"].find(
       (n) => location.hash === "#" + n.split(" ")[0],
     ) || "Home"
   );
@@ -429,7 +430,7 @@ function App() {
             <button
               key={n}
               aria-current={n === page ? "page" : undefined}
-              className={n === page || (n === "Journal" && page === "Footprints") ? "on" : ""}
+              className={n === page || (n === "Explore" && page === "Atlas") || (n === "Journal" && page === "Footprints") ? "on" : ""}
               onClick={() => navigate(n)}
             >
               <I size={18} />
@@ -514,6 +515,7 @@ function App() {
                 }}
               />
             )}
+            {page === "Atlas" && <Atlas {...{ t, navigate }} />}
             {page === "Explore" && <Explore {...common} />}
             {page === "AI Planner" && (
               <Planner
@@ -882,7 +884,7 @@ function App() {
                   data, position, notifications and fares are simulated. 3D terrain
                   combines NOAA ETOPO1 and NASA SRTM elevations with NASA
                   Blue Marble imagery from GIBS. Contains modified Copernicus
-                  Sentinel data (2025) around Tokyo and Mount Fuji. Clouds and sunlight are simulated.
+                  Sentinel data (2025) around Tokyo and Mount Fuji. Tokyo buildings © Tokyo Metropolitan Government / MLIT PLATEAU (2025), modified. Clouds and sunlight are simulated.
                   Turn off 3D terrain for fixed demo scenery.
                 </p>
                 <button className="cta" onClick={() => show("Flight details")}>

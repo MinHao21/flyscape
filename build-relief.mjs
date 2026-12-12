@@ -39,6 +39,10 @@ try {
     }
     return data;
   }
+  // Local 4° windows centred on the Alpine and Himalayan Atlas stops.
+  const mountains = [grid(240, 240, 186 * 60, 42 * 60, 1),
+                     grid(240, 240, 265 * 60, 60 * 60, 1)];
+  writeFileSync("public/peaks.bin", gzipSync(Buffer.concat(mountains), {level: 9}));
   const globe = grid(3600, 1800, 0, 0, 6);
   const corridor = grid(3000, 2580, 276 * 60, 50 * 60, 1);
   writeFileSync(

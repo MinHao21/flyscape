@@ -1,0 +1,240 @@
+.atlas-stage {
+  height: clamp(380px, 56dvh, 760px);
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(#377aac, #142842);
+  color: white;
+  isolation: isolate;
+}
+.atlas-view,
+.atlas-stage:after {
+  position: absolute;
+  inset: 0;
+}
+.atlas-view {
+  touch-action: none;
+  cursor: grab;
+}
+.atlas-view:active {
+  cursor: grabbing;
+}
+.atlas-view:focus-visible {
+  outline-offset: -4px;
+}
+.atlas-stage .terrain-surface {
+  z-index: 0;
+}
+.atlas-stage:after {
+  content: "";
+  background: linear-gradient(0deg, #041228cd, transparent 31%);
+  pointer-events: none;
+}
+.atlas-bearing,
+.atlas-badge,
+.atlas-tools,
+.atlas-status {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: #07192dd6;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  z-index: 1;
+}
+.atlas-bearing,
+.atlas-badge {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-weight: 750;
+  top: 18px;
+  padding: 10px 14px;
+  gap: 9px;
+  height: 38px;
+  pointer-events: none;
+}
+.atlas-bearing {
+  left: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-badge {
+  right: 18px;
+  color: #94e9ff;
+}
+.atlas-tools {
+  flex-direction: column;
+  right: 18px;
+  bottom: 20px;
+}
+.atlas-tools button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: white;
+}
+.atlas-tools button + button {
+  border-top: 1px solid #ffffff26;
+}
+.atlas-tools button:hover {
+  color: #7ee2ff;
+}
+.atlas-status {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 20px;
+}
+.atlas-label {
+  position: absolute;
+  bottom: 24px;
+  left: 26px;
+  z-index: 1;
+  pointer-events: none;
+  text-shadow: 0 2px 10px #041228;
+}
+.page .atlas-label h2 {
+  font-size: clamp(25px, 3vw, 44px);
+  letter-spacing: -0.04em;
+  margin: 0 0 4px;
+}
+.atlas-label span {
+  font-size: 13px;
+  font-weight: 650;
+}
+.atlas-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 22px;
+}
+.atlas-list button {
+  background: var(--surface);
+  color: var(--dim);
+  padding: 11px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 44px;
+}
+.atlas-list button[aria-pressed="true"],
+.atlas-list button:hover {
+  color: var(--pop);
+  background: var(--chip);
+  border-color: var(--pop);
+}
+.atlas-options,
+.atlas-options form,
+.atlas-detail {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.atlas-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  font-size: 14px;
+}
+.atlas-options form {
+  align-items: flex-end;
+  gap: 8px;
+}
+.atlas-options label {
+  font-weight: 700;
+  color: var(--dim);
+  min-width: 0;
+  flex: 1;
+}
+.page .atlas-options input {
+  display: block;
+  width: 132px;
+  max-width: 100%;
+  margin: 6px 0 0;
+  height: 44px;
+}
+.atlas-options .primary {
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 0 13px;
+}
+.atlas-detail {
+  max-width: 480px;
+  font-weight: 700;
+}
+.atlas-detail small,
+.atlas-credit {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+.atlas-credit {
+  margin: 15px 0;
+  line-height: 1.65;
+}
+.atlas-credit a {
+  color: var(--pop);
+}
+@media (max-width: 650px) {
+  .atlas-stage {
+    height: 54dvh;
+    min-height: 330px;
+    border-radius: 18px;
+  }
+  .atlas-bearing,
+  .atlas-badge {
+    font-size: 10px;
+    top: 12px;
+    padding: 8px;
+    gap: 5px;
+    height: 32px;
+  }
+  .atlas-bearing {
+    left: 12px;
+  }
+  .atlas-badge {
+    right: 12px;
+  }
+  .atlas-tools {
+    bottom: 14px;
+    right: 12px;
+  }
+  .atlas-label {
+    left: 15px;
+    bottom: 18px;
+  }
+  .atlas-label span {
+    font-size: 11px;
+  }
+  .atlas-list {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  .atlas-list button {
+    font-size: 12px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .atlas-options {
+    padding: 12px;
+  }
+  .atlas-options form {
+    width: 100%;
+  }
+  .atlas-options .primary {
+    padding: 0 9px;
+  }
+  .atlas-options form svg {
+    display: none;
+  }
+  .page .atlas-options input {
+    padding: 6px;
+    font-size: 16px;
+  }
+}

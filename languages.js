@@ -1,6 +1,25 @@
 const dict = new Map(
   `Home|Utama|首页
 Explore|Terokai|探索
+3D Atlas|Atlas 3D|3D 图集
+Explore Tokyo in 3D and fly over mountain ranges|Terokai Tokyo dalam 3D dan terbang di atas pergunungan|俯瞰东京街区，飞越世界山脉
+Haneda|Haneda|羽田机场
+Swiss Alps|Alps Switzerland|瑞士阿尔卑斯山
+Everest|Everest|珠穆朗玛峰
+Custom view|Paparan tersuai|自选地点
+Reset view|Tetapkan semula|重置视角
+Drag or use arrow keys to look around|Seret atau gunakan kekunci anak panah|拖动或用方向键环顾四周
+Latitude|Latitud|纬度
+Longitude|Longitud|经度
+Go|Pergi|前往
+Local terrain · No external requests|Rupa bumi tempatan · Tiada permintaan luar|本地地形 · 无外部请求
+Online terrain|Rupa bumi dalam talian|在线地形
+HD terrain loaded|Rupa bumi HD dimuatkan|已载入高清地形
+HD unavailable · Offline view restored|HD tidak tersedia · Paparan luar talian dipulihkan|高清地形不可用，已恢复离线视图
+AWS and NASA receive tile requests for this view and your IP address. No GPS.|AWS dan NASA menerima permintaan jubin peta bagi paparan ini dan alamat IP anda. Tiada GPS.|AWS 和 NASA 将收到此区域的地图瓦片请求和你的 IP 地址。无需 GPS。
+Turn off HD|Matikan HD|关闭高清
+Load HD|Muat HD|加载高清
+Elevation credits|Sumber data ketinggian|高程数据来源
 Fly|Terbang|飞行
 Journal|Jurnal|日志
 Footprints|Jejak|足迹

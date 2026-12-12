@@ -1,3 +1,4 @@
+import { district } from "./city.js";
 import * as T from "three";
 import { vapour, weatherPass } from "./weather.js";
 import { geoInterpolate } from "d3-geo";
@@ -100,16 +101,20 @@ export async function loadRelief(signal) {
     imagery("kanto-s2.webp", 4096, 2688, signal),
     grid("vapour.bin", 96 ** 3, signal),
     imagery("shores-s2.webp", 2048, 4096, signal),
+    imagery("central-s2.webp", 1280, 1280, signal).catch(() => null),
+    grid("13101.bin", 1340664, signal).catch(() => null),
+    grid("13111.bin", 773832, signal).catch(() => null),
+    grid("peaks.bin", 240 * 480, signal).catch(() => null),
   ]);
   const failed = loaded.find((item) => item.status === "rejected");
   if (failed || signal.aborted) {
     for (const item of loaded) item.value?.close?.();
     throw failed?.reason ?? signal.reason;
   }
-  const [bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores] = loaded.map(
+  const [bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores, central, tokyo, haneda, peaks] = loaded.map(
     (item) => item.value,
   );
-  cached = { bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores };
+  cached = { bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores, central, tokyo, haneda, peaks };
   return cached;
 }
 
@@ -118,6 +123,27 @@ const elevation = `
   uniform sampler2D detail;
   uniform sampler2D japanDem;
   uniform mat3 basis;
+  #ifndef PLANET
+    uniform vec4 tileOrigin;
+    uniform sampler2D peaksDem;
+    uniform bool hasPeaks;
+    uniform sampler2D hdElevation;
+    uniform sampler2D hdMap;
+    uniform vec2 districts;
+    vec2 mercator(vec2 ll){
+      float lat=radians(clamp(ll.y,-85.0511,85.0511));
+      float x=(ll.x+180.)/360.*1024.-tileOrigin.x;
+      return vec2(mod(x+512.,1024.)-512.,512.-162.97466*log(tan(.78539816+.5*lat))-tileOrigin.y)/3.;
+    }
+    float insideTile(vec2 uv){
+      vec2 d=min(uv,1.-uv);
+      return smoothstep(0.,.12,min(d.x,d.y));
+    }
+    float block(vec2 ll,vec2 center,vec2 span){
+      vec2 d=span-abs(ll-center);
+      return smoothstep(-.003,.0,min(d.x,d.y));
+    }
+  #endif
   float japanWeight(vec2 ll) {
     vec2 q=vec2(ll.x-138.,36.-ll.y);
     vec2 edge=min(q,vec2(3.,2.)-q);
@@ -140,12 +166,37 @@ const elevation = `
     float k = h * 255. - 64.;
     float base=k*k*(k < 0. ? -11./4096. : 9./36481.);
     #ifndef PLANET
+      if(hasPeaks) {
+        float row=step(45.,ll.x);
+        vec2 nw=mix(vec2(6.,48.),vec2(85.,30.),row);
+        vec2 uv=(ll-nw)/vec2(4.,-4.);
+        float fade=insideTile(uv);
+        if(fade>0.){
+          uv+=1./480.;
+          float peak=texture2D(peaksDem,vec2(uv.x,.5*(row+uv.y))).r*255.-64.;
+          base=mix(base,peak*peak*9./36481.,fade);
+        }
+      }
       float weight=japanWeight(ll);
       if(weight>0.) {
         vec2 coord=(vec2(ll.x-138.,36.-ll.y)+1./2400.)/vec2(3.,2.);
         float fine=texture2D(japanDem,coord).r;
         float km=fine>0.002 ? fine*fine*4. : min(base,-.007);
-        return mix(base,km,weight);
+        base=mix(base,km,weight);
+      }
+      if(tileOrigin.y>=0. && weight<1.){
+        vec2 uv=mercator(ll);
+        float fade=insideTile(uv)*(1.-weight);
+        if(fade>0.){
+          vec3 packedHeight=texture2D(hdElevation,uv).rgb;
+          float meters=dot(packedHeight,vec3(65280.,255.,.99609375))-32768.;
+          base=mix(base,meters*.001,fade);
+        }
+      }
+      if(base>0.){
+        float city=districts.x*block(ll,vec2(139.762,35.682),vec2(.014,.014));
+        float port=districts.y*block(ll,vec2(139.7845,35.5525),vec2(.0295,.0215));
+        base=mix(base,.004,max(city,port));
       }
     #endif
     return base;
@@ -167,7 +218,7 @@ const vertexShader =
       // Tangent plane in km. Concentrate vertices near the viewer and bend
       // the mesh over the horizon with a spherical Earth of radius 6371 km.
       vec2 q = position.xy;
-      vec2 span = q * (74. + 63. * q * q + 338. * pow(abs(q),vec2(11.)));
+      vec2 span = q * (20. + 119. * q * q + 336. * pow(abs(q),vec2(11.)));
       vec3 n = normalize(vec3(span, 6371.));
       geo = basis * n;
       float height = max(0., heightAt(degreesAt(geo)));
@@ -231,6 +282,8 @@ const fragmentShader =
   `
   ${vapour}
   uniform sampler2D kantoMap;
+  uniform sampler2D centralMap;
+  uniform bool centralReady;
   uniform sampler2D shoreMap;
   uniform sampler2D blueMarble;
   uniform sampler2D southeast;
@@ -259,6 +312,11 @@ const fragmentShader =
     vec2 km=ll*vec2(93.,111.);
     vec3 photo=satellite(ll);
     #ifndef PLANET
+      if(tileOrigin.y>=0.){
+        float x=(ll.x+180.)/2.25-tileOrigin.z;
+        vec2 uv=vec2(mod(x+80.,160.)-80.,(90.-ll.y)/2.25-tileOrigin.w)*.5;
+        photo=mix(photo,texture2D(hdMap,uv).rgb,insideTile(uv));
+      }
       vec2 area=vec2(ll.x-138.05,35.96-ll.y)/vec2(2.80,1.52);
       vec3 fine=texture2D(kantoMap,area).rgb;
       float blend=insetWeight(area);
@@ -270,6 +328,10 @@ const fragmentShader =
       vec3 port=texture2D(shoreMap,vec2(coastal.x,(coastal.y+bay)*.5)).rgb;
       float weight=insetWeight(coastal);
       photo=mix(photo,port,weight);
+      if(centralReady){
+        vec2 town=(ll-vec2(139.70,35.72))/vec2(.13,-.11);
+        photo=mix(photo,texture2D(centralMap,town).rgb,insetWeight(town));
+      }
       float closeDetail=1.-smoothstep(.008,.052,length(fwidth(km)));
 
     #endif
@@ -296,6 +358,9 @@ const fragmentShader =
       float stepDeg=mix(.01667,.00094,japanWeight(ll));
       #ifdef PLANET
         stepDeg=.06;
+      #else
+        if(tileOrigin.y>=0. && japanWeight(ll)<.01)
+          stepDeg=mix(stepDeg,.00137,insideTile(mercator(ll)));
       #endif
       vec2 d=vec2(stepDeg,0.);
       vec2 grad=vec2(heightAt(ll+d)-heightAt(ll-d),
@@ -311,10 +376,15 @@ const fragmentShader =
         float grain=noise(km*23.)*.24+noise(km*4.)*.34+noise(km*1.85)*.42;
         color*=1.+closeDetail*(.34-.27*weight)*(noise(km*84.)-.5);
         color+=(grain-.5)*.098;
-        float snow=smoothstep(2.4,3.1,h+.55*grain);
+        float line=mix(5.6,2.85,smoothstep(28.,37.,abs(ll.y)));
+        float snow=smoothstep(line-.48,line+.27,h+.65*grain-1.65*length(normal.xz));
         color=mix(color,vec3(.94,.96,1.),snow*.92);
         vec3 diffuse=mix(vec3(.53,.65,.84),vec3(.57,.69,.86),sunDir.y);
-        color*=diffuse+lit*vec3(1.23,.96,.73);
+        vec3 rock=mix(vec3(.23,.23,.25),vec3(.50,.47,.42),grain);
+        float alpine=smoothstep(1.6,3.2,h);
+        color=mix(color,mix(rock,vec3(.79,.84,.91),snow),alpine);
+        color*=mix(diffuse+lit*vec3(1.23,.96,.73),
+                   vec3(.31,.44,.62)+lit*vec3(.81,.67,.55),alpine);
         color+=vec3(.035,.048,.069)*(1.-lit);
         // Dark water pixels along the source coastline prevent a green fringe.
         color=mix(color,vec3(.13,.26,.34),blend*(1.-smoothstep(.015,.086,max(photo.r,photo.g)))*(1.-smoothstep(.001,.012,h)));
@@ -334,11 +404,16 @@ const fragmentShader =
       vec3 pavement=pow(port,vec3(.77))*vec3(.97,.92,.84);
       vec3 sea=h<=0.?color:vec3(.094,.246,.347);
       color=mix(color,mix(sea,pavement,pier),low);
+      // Near sea level the urban aerosol layer obscures distant suburbs.
+      float urban=1.-smoothstep(.16,.39,length(ll-vec2(139.77,35.61)));
+      color=mix(color,min(color*vec3(.77,.91,.93),vec3(.60,.63,.65)),urban);
       float cover=shade(origin+local,sunDir);
       color*=1.-.29*cover;
       vec3 air=mix(vec3(.33,.57,.84),vec3(.54,.61,.75),1.-smoothstep(.1,.5,sunDir.y));
       float heightFog=exp(-.31*max(0.,h));
+      float haze=urban*(1.-smoothstep(.6,1.9,cameraPosition.y));
       color=mix(color,air,1.-exp(-dist*.014*heightFog));
+      color=mix(color,hazeColor(ray),haze*(1.-exp(-.128*max(0.,dist-1.))));
       color=mix(color,hazeColor(ray),1.-exp(-pow(dist/111.,1.65)*heightFog));
       color+=vec3(1.,.62,.34)*.21*pow(max(0.,dot(sunDir,ray)),9.);
       gl_FragColor=vec4(color,min(1.,dist*.01));
@@ -358,7 +433,7 @@ function texture(bytes, w, h, wrap = false) {
 }
 
 export function createTerrain(
-  { bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores },
+  { bytes, japan, globalMap, route, regions, kanto, vapourBytes, shores, central, tokyo, haneda, peaks },
   fail,
 ) {
   const renderer = new T.WebGLRenderer({
@@ -386,6 +461,10 @@ export function createTerrain(
     shoreMap = map(shores);
   shoreMap.anisotropy = kantoMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   blueMarble.wrapS = T.RepeatWrapping;
+  const peaksDem = peaks && texture(peaks,240,480);
+  const centralMap = central && map(central);
+  const tileOrigin = new T.Vector4(0,-1,0,0);
+  const hdElevation = {value:null}, hdMap = {value:null};
   const sunDir = { value: new T.Vector3() };
   const basis = new T.Matrix3();
   const skyUniforms = {
@@ -410,6 +489,11 @@ export function createTerrain(
         areas: { value: areas },
         kantoMap: { value: kantoMap },
         shoreMap: { value: shoreMap },
+        centralMap: { value: centralMap },
+        peaksDem: {value:peaksDem}, hasPeaks: {value:!!peaksDem},
+        centralReady: { value: !!centralMap },
+        districts: { value: new T.Vector2(+!!tokyo,+!!haneda) },
+        tileOrigin: { value: tileOrigin }, hdElevation, hdMap,
         ...weather.shared,
         sunDir,
       },
@@ -419,6 +503,11 @@ export function createTerrain(
     return mesh;
   }
   const patch = surface(new T.PlaneGeometry(2, 2, 384, 384), {});
+  const cities = [
+    tokyo && district(tokyo,35.68,sunDir),
+    haneda && district(haneda,35.55,sunDir),
+  ].filter(Boolean);
+  for(const city of cities) patch.add(city.mesh);
   const earth = surface(new T.SphereGeometry(1, 384, 192), { PLANET: 1 });
   const camera = new T.PerspectiveCamera(50, 1, 0.04, 800);
   const orbit = new T.OrthographicCamera(-1.04, 1.04, 1.04, -1.04, 0.01, 6);
@@ -458,6 +547,19 @@ export function createTerrain(
   let previous;
   return {
     canvas,
+    districts: { tokyo: !!tokyo, haneda: !!haneda },
+    setDetail(tiles) {
+      previous = undefined;
+      hdElevation.value?.dispose();
+      hdMap.value?.dispose();
+      hdElevation.value = tiles ? map(tiles.elevation) : null;
+      hdMap.value = tiles ? map(tiles.photo) : null;
+      if (tiles) {
+        tileOrigin.set(tiles.x,tiles.y,tiles.u,tiles.v);
+        hdElevation.value.generateMipmaps = false;
+        hdElevation.value.minFilter = T.LinearFilter;
+      } else tileOrigin.y = -1;
+    },
     globe(lon, lat, size) {
       const key = [lon, lat, size].join(",");
       if (previous === key) return canvas;
@@ -496,6 +598,7 @@ export function createTerrain(
       uniforms.orientation.value.setFromMatrix4(camera.matrixWorld);
       const half = Math.tan((fov * rad) / 2);
       uniforms.frustum.value.set(half * camera.aspect, half);
+      for(const city of cities) city.update(flight);
       weather.draw(renderer, camera, flight, width, height, sky, patch);
       previous = key;
       return canvas;
@@ -514,6 +617,11 @@ export function createTerrain(
       areas.dispose();
       kantoMap.dispose();
       shoreMap.dispose();
+      centralMap?.dispose();
+      peaksDem?.dispose();
+      hdElevation.value?.dispose();
+      hdMap.value?.dispose();
+      for(const city of cities) city.dispose();
       weather.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

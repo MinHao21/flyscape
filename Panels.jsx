@@ -333,6 +333,11 @@ export function Explore({ t, navigate, openPlanner, replay, change, show }) {
           {t("Plan a trip")}
         </button>
       </Title>
+      <button className="fp-entry" onClick={() => navigate("Atlas")}>
+        <Globe2 size={22} />
+        <span>{t("3D Atlas")}<small>{t("Explore Tokyo in 3D and fly over mountain ranges")}</small></span>
+        <ChevronRight size={19} />
+      </button>
       <div className="line groupTitle">
         <h2>{t("From Kuala Lumpur")}</h2>
         <select

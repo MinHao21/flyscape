@@ -2,7 +2,7 @@
 
 A local-first web prototype for desktop and mobile browsers, using a fictionalized MH88 journey from Kuala Lumpur to Tokyo. Built with React, Three.js and D3. No API keys or paid services are needed.
 
-[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1&angle=Chase#Fly) · [Footprints](https://minhao21.github.io/flyscape/#Footprints) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
+[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1&angle=Chase#Fly) · [3D Atlas](https://minhao21.github.io/flyscape/#Atlas) · [Footprints](https://minhao21.github.io/flyscape/#Footprints) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
 
 ![Flyscape home with a simulated Kuala Lumpur to Tokyo flight over Mount Fuji](design/home.jpg)
 
@@ -44,15 +44,29 @@ Open http://localhost:3000. The production preview includes a service worker. Wa
 - Under AI Planner try “Japan for 5 days for 2 adults under RM1500 each”. A local parser and four destinations demonstrate filtering, follow-up inputs and a fixed activity list. Create one free plan per browser, edit it, and try another to view the payment boundary. Neither payment nor AI calls are enabled. Local limits do not enforce commercial quotas.
 - Use Journal → Travel vault for dummy booking references only.
 
+## 3D Atlas
+
+Open **Explore → 3D Atlas** or [jump to Tokyo Station](https://minhao21.github.io/flyscape/#Atlas). Drag the scenery or use the arrow keys to look around. Zoom adjusts the field of view. Choose Haneda, Mount Fuji, the Swiss Alps or Everest, or enter the camera latitude (−85 to 85) and longitude (−180 to 180). Custom views start 10 km above sea level. The Atlas camera is independent of MH88, Footprints and the journal.
+
+The initial download includes two 4° × 4° NOAA ETOPO1 mountain windows at 1 arc minute and a central Tokyo Sentinel-2 crop. The Tokyo Station area has 2,711 buildings, and the Haneda area has 601. These are selected 2025 LOD1 blocks. The converter extracts geometry, drops metadata, omits many low buildings and quantizes the vertices. Facades, windows, shadows and flattened foundations are simulated. Areas beyond these two districts use terrain and imagery only. The same buildings appear in Fly when near the districts and in the field of view. A missing optional pack leaves the base terrain usable.
+
+**Load HD** is optional in Atlas outside the local Japanese SRTM coverage. It fetches nine [Terrarium elevation tiles](https://registry.opendata.aws/terrain-tiles/) at zoom 10 (about 153 m spacing at the equator, source resolution varies) and four [NASA GIBS](https://www.earthdata.nasa.gov/data/tools/gibs) Blue Marble tiles at 500 m for the selected view. The tile providers receive your IP address and tile indices identifying the approximate area. The app requests no GPS access, sends no credentials or referrer, and does not store the selected coordinates or HD tiles. Switching sites, disabling HD or leaving Atlas clears the enhancement. An incomplete request falls back to the offline layer. See [elevation credits](public/elevation-credits.txt).
+
+### Offline city sources
+
+© Tokyo Metropolitan Government / MLIT [Project PLATEAU](https://www.mlit.go.jp/plateau/) 2025, modified under the [public data terms](https://www.mlit.go.jp/plateau/site-policy/). To regenerate the committed building packs, obtain the official [Chiyoda](https://assets.cms.plateau.reearth.io/assets/3f/e07412-5455-40c0-9f64-2ac43086a209/13101_chiyoda-ku_pref_2025_citygml_1_op_bldg_3dtiles_13101_chiyoda-ku_lod1/tileset.json) and [Ota](https://assets.cms.plateau.reearth.io/assets/d6/7a1d59-04c2-462f-8bc4-0aacdb0a3cab/13111_ota-ku_pref_2025_citygml_1_op_bldg_3dtiles_13111_ota-ku_lod1/tileset.json) tilesets. Place the JSON files in a local directory as `13101.json` and `13111.json`, respectively. For each tileset, save its referenced leaf B3DM files in the same directory with the corresponding district code and a hyphen before each original filename, e.g. `13101-data2.b3dm`. Run `node build-city.mjs /path/to/plateau` with the original 2025 tilesets. Check the printed sizes against the decoded byte limits in terrain.js when changing datasets.
+
+The central Tokyo crop contains modified Copernicus Sentinel data (2025). Use the same Sentinel-2B TCI raster as Haneda (54SUE, 11 January 2025) with `gdalwarp -t_srs EPSG:4326 -te 139.70 35.61 139.83 35.72 -ts 1280 1280 -srcnodata 0 -r bilinear TCI.tif tokyo.tif` then `gdal_translate -of WEBP -co QUALITY=90 tokyo.tif public/central-s2.webp`.
+
 ## 3D terrain
 
 Fly starts in **3D terrain** on supported devices. Tap the camera name to cycle between Flyby, Chase and Aerial. Disable terrain or use `?terrain=0#Fly` to return to fixed scenery. Open **MH88** to jump to a paused view near the Malay Peninsula, Taiwan’s east coast, Mount Fuji or Tokyo Bay. Drag to orbit the aircraft or change the direction you look out of the window. Cockpit faces along the course. Globe lets you rotate the terrain and route together. The [terrain link](https://minhao21.github.io/flyscape/?terrain=1#Fly) starts near Fuji. Virtual memories store the selected preset in the optional `memory.angle` field. Earlier 3D memories open in Chase and earlier photo entries retain their scenery. Manual drag and zoom are temporary.
 
-The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches about 11.8 MiB of terrain, imagery and cloud data with the app. No map credentials or location queries are needed. Terrain requires WebGL2, WebP bitmap decoding and browser gzip decompression. If any are unavailable, the original views remain usable.
+The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches about 13 MiB of terrain, imagery and cloud data with the app. No map credentials or location queries are needed. Terrain requires WebGL2, WebP bitmap decoding and browser gzip decompression. If any are unavailable, the original views remain usable.
 
 Elevation comes from [NOAA ETOPO1 Ice Surface, grid registered](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO1/data/ice_surface/grid_registered/georeferenced_tiff/ETOPO1_Ice_g_geotiff.zip), Amante & Eakins (2009), [doi:10.7289/V5C8276M](https://doi.org/10.7289/V5C8276M). The derived grid uses 6 arc minutes globally and 1 arc minute from 96°E to 146°E and 3°S to 40°N. These are approximately 11 km and 1.85 km at the equator. To regenerate the committed pack, extract the linked TIFF and run `node build-relief.mjs /path/to/ETOPO1_Ice_g_geotiff.tif` with GDAL installed on a little-endian system.
 
-The surface uses NASA Blue Marble Next Generation satellite composites from [NASA EOSDIS Global Imagery Browse Services (GIBS)](https://www.earthdata.nasa.gov/data/tools/gibs). Higher resolution tiles cover parts of Japan, Taiwan and Malaysia. In-flight views around Mount Fuji and Tokyo Bay use [NASA SRTM3](https://www.earthdata.nasa.gov/data/instruments/srtm) elevation samples at 3 arc seconds (approximately 90 m north to south), blended with the base grid. The viewer makes no requests to imagery providers.
+The surface uses NASA Blue Marble Next Generation satellite composites from [NASA EOSDIS Global Imagery Browse Services (GIBS)](https://www.earthdata.nasa.gov/data/tools/gibs). Higher resolution tiles cover parts of Japan, Taiwan and Malaysia. In-flight views around Mount Fuji and Tokyo Bay use [NASA SRTM3](https://www.earthdata.nasa.gov/data/instruments/srtm) elevation samples at 3 arc seconds (approximately 90 m north to south), blended with the base grid. Fly uses bundled imagery. The Atlas can independently request additional tiles as described above.
 
 To rebuild these assets on a little-endian machine with Node 22 and GDAL, run `node build-surface.mjs /path/to/tiles`. The source directory should contain these files.
 
@@ -88,7 +102,7 @@ gdal_translate -of WEBP -co QUALITY=88 "$work/shores.vrt" public/shores-s2.webp
 node build-clouds.mjs
 ```
 
-The globe exaggerates relief. The in-flight camera stays at least 450 m above sea level to avoid clipping at demo airports. The mesh and compression smooth peaks and coastlines. Clouds, snow and lighting are illustrative. Sun direction uses the demo clock and a fixed seasonal declination. The demo has no live tracking, current satellite feeds, airport buildings or live weather and is unsuitable for navigation.
+The globe exaggerates relief. The in-flight camera stays at least 450 m above sea level to avoid clipping at demo airports. The mesh and compression smooth peaks and coastlines. Clouds, snow and lighting are illustrative. Sun direction uses the demo clock and a fixed seasonal declination. The demo has no live tracking, current satellite feeds or live weather and is unsuitable for navigation.
 
 ## Storage and trust boundaries
 
@@ -113,7 +127,7 @@ node verify.mjs
 node play-check.mjs
 ```
 
-These scripts exercise desktop and mobile layouts, flight replay, the planner, offline mode, the travel vault and local games. Set `CHROME_PATH` to use an existing Chromium install. Output screenshots go to `/tmp`. Set `FLYSCAPE_BASE_PATH=/flyscape/` when building and starting the preview to test a project subpath, and set `FLYSCAPE_TEST_URL=http://localhost:3000/flyscape/` when running the checks.
+These scripts exercise the offline Atlas with synthetic HD responses, desktop and mobile layouts, flight replay, the planner, offline mode, the travel vault and local games. Set `CHROME_PATH` to use an existing Chromium install. Output screenshots go to `/tmp`. Set `FLYSCAPE_BASE_PATH=/flyscape/` when building and starting the preview to test a project subpath, and set `FLYSCAPE_TEST_URL=http://localhost:3000/flyscape/` when running the checks.
 
 ## Continuous integration and deployment
 

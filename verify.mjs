@@ -90,6 +90,10 @@ try {
     "kanto-s2.webp",
     "shores-s2.webp",
     "vapour.bin",
+    "central-s2.webp",
+    "13101.bin",
+    "13111.bin",
+    "peaks.bin",
   ]) {
     assert.ok(loaded.has(asset), "Missing offline asset " + asset);
   }
@@ -215,6 +219,59 @@ try {
     "Vault lock, local encryption and incorrect password handling passed",
   );
   await button("Lock now");
+  // The browser remains offline. Only synthetic images enter the HD path.
+  await button("Explore");
+  await page.getByRole("button", { name: /^3D Atlas/ }).click();
+  await page.locator(".atlas-view canvas").waitFor();
+  await page.getByText("PLATEAU · 3D").waitFor();
+  await page.locator(".atlas-view").press("ArrowRight");
+  await button("Reset view");
+  await button("Haneda");
+  await page.getByText("PLATEAU · 3D").waitFor();
+  await page.getByLabel("Latitude", { exact: true }).fill("86");
+  await button("Go");
+  assert.equal(await page.locator(".atlas-label h2").innerText(), "Haneda");
+  await page.evaluate(async () => {
+    const offline = window.fetch;
+    const sample = async (side, color) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = side;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, side, side);
+      return new Promise((resolve) => c.toBlob(resolve));
+    };
+    const dem = await sample(256, "#870000");
+    const photo = await sample(512, "#445544");
+    window.tiles = [];
+    window.fetch = async (url, options) => {
+      if (typeof url !== "string" || !url.startsWith("https://")) return offline(url, options);
+      const { hostname } = new URL(url);
+      if (!["s3.amazonaws.com", "gibs.earthdata.nasa.gov"].includes(hostname) ||
+          options.credentials !== "omit" || options.referrerPolicy !== "no-referrer")
+        throw Error("Unexpected external request");
+      window.tiles.push(url);
+      if (window.tiles.length > 13) return new Response(new Uint8Array(2100000), {
+        headers: { "Content-Type": "image/png" },
+      });
+      return new Response(hostname === "s3.amazonaws.com" ? dem : photo);
+    };
+  });
+  await button("Swiss Alps");
+  assert.equal(await page.evaluate(() => window.tiles.length), 0);
+  await button("Load HD");
+  await page.getByText("HD terrain loaded", {exact:false}).waitFor();
+  assert.equal(await page.evaluate(() => window.tiles.length), 13);
+  await button("Everest");
+  await page.getByText("ETOPO1", { exact:true }).waitFor();
+  assert.equal(await page.evaluate(() => window.tiles.length), 13);
+  await button("Load HD");
+  await page.getByText(/HD unavailable/).waitFor();
+  await page.setViewportSize({ width: 320, height: 680 });
+  assert.ok(await page.locator(".page").evaluate((n) => n.scrollWidth <= n.clientWidth));
+  await button("Tokyo Station");
+  await page.getByText("PLATEAU · 3D").waitFor();
+  console.log("Offline Atlas, coordinate limits, simulated HD tiles and fallback passed");
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.screenshot({ path: "/tmp/production.jpg" });
   assert.deepEqual(errors, []);
