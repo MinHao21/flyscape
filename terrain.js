@@ -70,6 +70,13 @@ async function grid(file, size, signal) {
   }
 }
 
+// The 2D map only needs one height grid, even without WebGL or imagery.
+export function loadMapGrid(city, signal) {
+  if (cached) return Promise.resolve(city ? cached.japan : cached.bytes);
+  return city ? grid("japan-v1.bin", 3600 * 2400, signal)
+    : grid("etopo1-v1.bin", size, signal);
+}
+
 async function imagery(file, width, height, signal) {
   const response = await fetch(import.meta.env.BASE_URL + file, { signal });
   if (!response.ok) throw new Error("Surface imagery unavailable");

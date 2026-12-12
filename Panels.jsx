@@ -51,6 +51,7 @@ import { useMemo } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Footprints,
   Plane,
   Compass,
   Globe2,
@@ -622,6 +623,7 @@ function Records({ list, t }) {
 }
 export function Journal({
   t,
+  navigate,
   entries,
   save,
   entry,
@@ -681,6 +683,11 @@ export function Journal({
           {t("New entry")}
         </button>
       </Title>
+      <button className="fp-entry" onClick={() => navigate("Footprints")}>
+        <Footprints size={22} />
+        <span>{t("Footprints")}<small>{t("Sample routes and smart places")}</small></span>
+        <ArrowRight size={18} />
+      </button>
       <div className="journalLayout">
         <div>
           <div className="switch">

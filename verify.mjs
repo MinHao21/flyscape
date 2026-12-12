@@ -3,6 +3,20 @@ import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { flightAt } from "./terrain.js";
+import { preferences, insidePlace, policy, tokyo, locate } from "./footprints.js";
+
+const pins = [{name: "Asakusa", type:"Hotel", radius:150, note:"private"}];
+assert.deepEqual(preferences({mode:"Manual", pins:[...pins,...pins,null,
+  {name:"Unknown", type:"Hotel",radius:150},
+  {name:"Odaiba", type:"Work",radius:-1},
+]}).pins,[{name:"Asakusa",type:"Hotel",radius:150}]);
+assert.equal(insidePlace(false,150,150),true);
+assert.equal(insidePlace(false,151,150),false);
+assert.equal(insidePlace(true,250,150),true);
+assert.equal(insidePlace(true,251,150),false);
+assert.equal(policy({mode:"Always on",battery:NaN,activity:"Driving"}).reason,"Paused");
+assert.equal(locate(tokyo,1).stop.name,"Odaiba");
+assert.ok(tokyo.km > 13 && tokyo.km < 14);
 
 assert.throws(() => flightAt(NaN, 30000), RangeError);
 assert.ok(Math.abs(flightAt(-1, 0).lat - 2.74) < 1e-6);
@@ -116,6 +130,54 @@ try {
     "Offline terrain, route seeking, side changes, capture and replay passed",
   );
   await button("Journal");
+  // Footprints must run without GPS and must never change the journal.
+  await page.locator(".fp-entry").click();
+  await page.locator(".fp-map canvas").waitFor();
+  await page.waitForFunction(() => document.querySelector(".fp-map canvas").width > 300);
+  await button("Play route");
+  await page.waitForFunction(() => document.querySelector(".fp-play input").valueAsNumber < 500);
+  await button("Pause replay");
+  await button("Zoom in");
+  await page.locator(".fp-list button").last().click();
+  await page.locator(".fp-label").filter({hasText:"Tokyo"}).waitFor();
+  await button("Fit route");
+  await button("Explore Tokyo");
+  await page.locator(".fp-label").filter({hasText:"Asakusa"}).click();
+  await button("Smart places · Asakusa");
+  await button("Pin place");
+  const target = page.locator(".fp-result");
+  assert.match(await target.textContent(), /Wait for exit/);
+  const slide = (index, value) => page.locator('.fp-panel input[type="range"]').nth(index).fill(String(value));
+  await slide(0, 200);
+  await page.locator(".fp-pin select").first().selectOption("Work");
+  assert.match(await target.textContent(), /Wait for exit/);
+  await slide(0, 275);
+  assert.match(await target.textContent(), /10 s/);
+  await slide(0, 200);
+  assert.match(await target.textContent(), /10 s/);
+  await page.locator(".fp-inputs select").first().selectOption("Daily routine");
+  assert.match(await target.textContent(), /Waiting for a trip/);
+  await button("Always on");
+  assert.match(await target.textContent(), /25 s/);
+  await slide(1, 15);
+  assert.match(await target.textContent(), /75 s/);
+  await slide(1, 8);
+  assert.match(await target.textContent(), /Critical battery/);
+  await button("Manual");
+  assert.match(await target.textContent(), /Ready to start/);
+  await button("Start simulation");
+  await button("Pause simulation");
+  assert.match(await target.textContent(), /Paused/);
+  await button("Pin as work");
+  await page.reload();
+  await button("Tracking");
+  assert.equal(await page.locator(".fp-pin").count(), 2);
+  await button("Remove Asakusa");
+  await button("Remove Tokyo Station");
+  assert.equal(await page.locator(".fp-pin").count(), 0);
+  await button("Back to map");
+  await button("Back to journal");
+  console.log("Offline Footprints, replay, smart places and sampling modes passed");
   await button("Travel vault");
   const secret = "test password 123!!";
   await page.locator("[name=pass]").fill(secret);

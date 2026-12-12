@@ -2,7 +2,7 @@
 
 A local-first web prototype for desktop and mobile browsers, using a fictionalized MH88 journey from Kuala Lumpur to Tokyo. Built with React, Three.js and D3. No API keys or paid services are needed.
 
-[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1#Fly) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
+[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1#Fly) · [Footprints](https://minhao21.github.io/flyscape/#Footprints) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
 
 ![Flyscape home with a simulated Kuala Lumpur to Tokyo flight over Mount Fuji](design/home.jpg)
 
@@ -12,8 +12,17 @@ Flyscape explores how a traveler can follow a flight, switch camera perspectives
 | --- | --- |
 | Flight viewer | An interactive aircraft model, a simulated route, window seats and multiple camera perspectives |
 | Travel journal | Saved views, notes, playback, trip categories and mileage |
+| Footprints | Offline journey and city replay, smart places and simulated battery-aware tracking |
 | Trip planning | Follow-up questions, sample fare comparisons and an editable itinerary |
 | Cabin play | Solo and pass-and-play games, plus an experimental same-network Gomoku room |
+
+## Footprints
+
+Open **Journal → Footprints**. Scrub the dashed KUL–TPE–NRT estimate, or choose **Explore Tokyo** for a separate sample ground track. The transfer is excluded from the example visit count. Select a stop to jump there. Zoom in to pan and use Fit route to restore the full view. Playback advances by distance. These examples do not change journal totals.
+
+In **Tracking**, pin a sample stop with a 150 m radius and move the distance slider past 250 m to simulate departure. The extra 100 m avoids repeated transitions at the boundary. Try Travel only, Always on or Manual, change the scenario and battery level, or pause. The frequent-place prompt uses a fixed example. Intervals are illustrative targets, with no measured power savings.
+
+No GPS, background service or location permissions are used. Only demo preferences and predefined stop identifiers, types and radii are stored locally in plain text under `fly.footprints.demo.v1`. No coordinates or real addresses are collected. Replay and simulator inputs reset on reload. The map reuses the offline NOAA and NASA grids described below.
 
 ## Run
 

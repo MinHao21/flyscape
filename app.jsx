@@ -1,3 +1,4 @@
+import Footprints from "./Footprints.jsx";
 import PlayHub from "./Play";
 import { usePeer } from "./Room";
 import { Gamepad2 } from "lucide-react";
@@ -73,7 +74,7 @@ const nav = [
 ];
 function route() {
   return (
-    [...nav.map((n) => n[1]), "AI Planner", "Play"].find(
+    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints"].find(
       (n) => location.hash === "#" + n.split(" ")[0],
     ) || "Home"
   );
@@ -423,7 +424,7 @@ function App() {
             <button
               key={n}
               aria-current={n === page ? "page" : undefined}
-              className={n === page ? "on" : ""}
+              className={n === page || (n === "Journal" && page === "Footprints") ? "on" : ""}
               onClick={() => navigate(n)}
             >
               <I size={18} />
@@ -481,6 +482,7 @@ function App() {
                 plan={plan}
               />
             )}
+            {page === "Footprints" && <Footprints {...{ t, navigate }} />}
             {page === "Journal" && (
               <Journal
                 {...common}

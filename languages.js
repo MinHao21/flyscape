@@ -3,6 +3,100 @@ const dict = new Map(
 Explore|Terokai|探索
 Fly|Terbang|飞行
 Journal|Jurnal|日志
+Footprints|Jejak|足迹
+Sample routes and smart places|Contoh laluan dan tempat pintar|示例轨迹与常驻地点
+Tracking|Penjejakan|追踪设置
+Back to journal|Kembali ke jurnal|返回日志
+Back to map|Kembali ke peta|返回地图
+Route map|Peta laluan|轨迹地图
+Journey|Perjalanan|航程
+Demo|Demo|示例
+Play route|Mainkan laluan|回放轨迹
+Pause replay|Jeda ulang tayang|暂停回放
+Route progress|Kemajuan laluan|轨迹进度
+Replay speed|Kelajuan ulang tayang|回放速度
+Fit route|Papar laluan penuh|显示完整轨迹
+Terrain unavailable|Bentuk muka bumi tidak tersedia|地形暂不可用
+Kuala Lumpur|Kuala Lumpur|吉隆坡
+Taipei|Taipei|台北
+Tokyo|Tokyo|东京
+Departure airport|Lapangan terbang berlepas|出发机场
+Transfer only|Transit sahaja|仅转机
+Visit confirmed|Lawatan disahkan|已确认到访
+Tokyo Station|Stesen Tokyo|东京站
+Tokyo Tower|Menara Tokyo|东京塔
+Asakusa|Asakusa|浅草
+Sensō-ji|Sensō-ji|浅草寺
+Marunouchi|Marunouchi|丸之内
+Shiba Park|Taman Shiba|芝公园
+Odaiba|Odaiba|台场
+Shanghai|Shanghai|上海
+Seoul|Seoul|首尔
+Bangkok|Bangkok|曼谷
+Manila|Manila|马尼拉
+Borneo|Borneo|婆罗洲
+Pacific Ocean|Lautan Pasifik|太平洋
+Vietnam|Vietnam|越南
+Shinjuku|Shinjuku|新宿
+Shinagawa|Shinagawa|品川
+Sumida|Sumida|墨田
+Tokyo in a day|Sehari di Tokyo|东京一日足迹
+City route|Laluan bandar|城市轨迹
+Estimated|Anggaran|估算里程
+Stops|Hentian|到访地点
+Time span|Tempoh|行程跨度
+City visited|Bandar dilawat|到访城市
+Sample ground track|Contoh laluan darat|示例地面轨迹
+Estimated airport links|Anggaran laluan udara|机场间估算航线
+Explore Tokyo|Terokai Tokyo|查看东京足迹
+Smart places|Tempat pintar|常驻地点
+Tracking mode|Mod penjejakan|追踪模式
+Travel only|Ketika melancong|仅旅行时
+Always on|Sentiasa aktif|全天开启
+Manual|Manual|手动
+Battery saver|Jimat bateri|省电模式
+Suggest frequent places|Cadangkan tempat kerap dikunjungi|推荐常去地点
+Choose a sample stop. GPS stays idle inside its radius.|Pilih hentian contoh. GPS berehat dalam radiusnya.|选择示例站点，进入常驻范围后模拟暂停 GPS 采样。
+Sample stop|Hentian contoh|示例站点
+Pin place|Pin tempat|设为常驻
+Remove|Buang|移除
+Place type|Jenis tempat|地点类型
+Radius|Jejari|半径
+Residence|Rumah|住所
+Work|Kerja|工作地点
+Hotel|Hotel|酒店
+Other|Lain-lain|其他
+Often at Tokyo Station?|Kerap ke Stesen Tokyo?|经常在东京站附近停留？
+Sample pattern · 6 long stays in 14 days|Contoh · 6 persinggahan lama dalam 14 hari|示例规律 · 14 天内 6 次长时间停留
+Pin as work|Pin tempat kerja|设为工作地点
+Not now|Nanti|以后再说
+Sampling simulator|Simulasi pensampelan|采样模拟器
+Target interval|Selang sasaran|目标采样间隔
+GPS idle|GPS berehat|GPS 待机
+Scenario|Senario|场景
+On a trip|Melancong|旅行中
+Daily routine|Rutin harian|日常活动
+Activity|Aktiviti|活动类型
+Walking|Berjalan|步行
+Driving|Memandu|驾车
+Resting|Berehat|休息
+Distance from|Jarak dari|距离
+Entry / exit|Masuk / keluar|进入 / 离开半径
+No fence at this stop|Tiada sempadan di hentian ini|此站尚未设置常驻范围
+Battery|Bateri|电量
+Stop simulation|Henti simulasi|停止模拟
+Start simulation|Mula simulasi|开始模拟
+Resume simulation|Sambung simulasi|继续模拟
+Pause simulation|Jeda simulasi|暂停模拟
+Simulation only. No location access. Only demo settings and pins are saved on this device.|Simulasi tanpa akses lokasi. Hanya tetapan demo dan pin disimpan pada peranti ini.|仅模拟，不读取定位。此设备只保存示例设置和标记。
+Ready to start|Sedia bermula|等待手动开始
+Waiting for a trip|Menunggu perjalanan|等待旅行开始
+Use flight track|Guna laluan penerbangan|使用航班轨迹
+Wait for exit|Menunggu keluar dari zon|等待离开常驻范围
+Critical battery|Bateri terlalu rendah|电量过低
+Stationary|Tidak bergerak|长时间停留
+Trip active|Sedang melancong|正在旅行
+Everyday travel|Perjalanan harian|日常出行
 Profile|Profil|个人
 AI Planner|Perancang AI|AI 规划
 Good morning|Selamat pagi|早上好
