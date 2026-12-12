@@ -191,10 +191,12 @@ export function Globe({ p = 0, zoom = 1, reset = 0, paths = null }) {
     />
   );
 }
-export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
+export function Scene({ cam, seat, paused, zoom, reset }) {
   const ref = useRef(null),
     state = useRef({}),
     [fallback, setFallback] = useState(false);
+  const sideName =
+    cam !== "Window" ? "" : seat.endsWith("A") ? "port" : "starboard";
   state.current = { paused, zoom };
   useEffect(() => {
     const el = ref.current;
@@ -228,22 +230,20 @@ export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
       prev = 0,
       dirty = true,
       z = 0;
-    const side = seat.endsWith("A") ? -1 : 1,
-      row = parseInt(seat);
+    const side = sideName === "port" ? -1 : 1;
+    const seatX = 22 - (parseInt(seat, 10) - 1) * 1.1;
     if (cam === "Window") {
-      yaw = side === -1 ? 0.37 : -0.37;
-      pitch = 0.035;
-    }
-    if (cam === "Cockpit") {
-      yaw = Math.PI / 2;
-      pitch = 0;
+      yaw = 0;
+      pitch = 0.09;
     }
     const initial = [yaw, pitch];
     function turn(x, y) {
       yaw += x;
       pitch = T.MathUtils.clamp(pitch + y, -1.22, 1.22);
-      if (cam === "Window") yaw = T.MathUtils.clamp(yaw, -1.05, 1.08);
-      if (cam === "Cockpit") yaw = T.MathUtils.clamp(yaw, 1, 2.1);
+      if (cam === "Window") {
+        yaw = T.MathUtils.clamp(yaw, -0.6, 0.6);
+        pitch = T.MathUtils.clamp(pitch, -0.48, 0.48);
+      }
       dirty = true;
     }
     arrows(el, (x, y) => {
@@ -324,27 +324,26 @@ export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
         jet.position.y = Math.sin(time * 0.64) * 0.32;
       } else {
         camera.fov = 70 / z;
-        if (cam === "Window") {
-          camera.position.set(22 - (row - 1) * 1.1, 0.51, 3.08 * side);
-          dir.z *= side;
-          dir.x *= side;
-        } else camera.position.set(33.6, 1, 0);
+        // The nose points along +X. Sight along the wing from the selected
+        // row, keeping the tip near the frame even in a narrow phone viewport.
+        const tip = Math.atan2(seatX + 17, 29);
+        const offset = Math.min(0.42, Math.atan(0.7 * camera.aspect) * 0.44);
+        const bearing = tip - offset * Math.tanh((seatX + 10) / 8);
+        const angle = T.MathUtils.clamp(bearing - side * yaw, -1.2, 1.2);
+        camera.position.set(seatX, 0.51, 3.08 * side);
+        dir.set(-Math.sin(angle), Math.tan(pitch), side * Math.cos(angle));
         camera.lookAt(camera.position.clone().add(dir));
-        jet.visible = cam === "Window";
       }
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
       const sky = el.parentElement.querySelector(".sky");
       if (sky) {
+        const drift = Math.sin(time * 0.2);
+        const size = 1.16 + Math.max(0, z - 1) * 0.48;
         sky.style.transform =
-          "scale(" +
-          (cam === "Aircraft" ? 1.02 : 1.34) +
-          ") translate(" +
-          ((cam === "Aircraft" ? 0 : cam === "Window" ? yaw : yaw - 1.57) * 10 +
-            Math.sin(time * 0.2)) +
-          "%, " +
-          (cam === "Aircraft" ? 0 : pitch * 9) +
-          "%)";
+          cam === "Aircraft"
+            ? `scale(1.02) translateX(${drift}%)`
+            : `scale(${size}) translate(${yaw * 9 + drift}%, ${pitch * 11}%)`;
       }
     }
     render(0);
@@ -361,9 +360,15 @@ export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
   }, [cam, seat, reset]);
   return (
     <>
-      {fallback && cam !== "Cockpit" && (
+      <img
+        key={cam + sideName}
+        className={"sky " + sideName}
+        alt=""
+        src={import.meta.env.BASE_URL + (sideName === "starboard" ? "pacific.webp" : "fuji.png")}
+      />
+      {fallback && (
         <img
-          className="fallback"
+          className={"fallback " + sideName}
           src={import.meta.env.BASE_URL + cam + ".png"}
           alt="Static flight preview"
         />
@@ -379,13 +384,6 @@ export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
         }
       />
       {cam === "Window" && <div className="rim" />}
-      {cam === "Cockpit" && (
-        <div className="cockpit">
-          <i />
-          <i />
-          <b>ALT {altitude}　 •　 HDG 058°　 •　 NAV</b>
-        </div>
-      )}
     </>
   );
 }

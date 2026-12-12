@@ -30,7 +30,7 @@ Open http://localhost:3000. The production preview includes a service worker. Wa
 ## Try it
 
 - Open Fly or Enter flight. Drag the plane, use the zoom and reset controls, change the playback speed, and drag the route line or open MH88 for a larger timeline.
-- Switch to Window, then press Seat 23A. Compare forward and rear rows. Drag to look around. The cockpit is a simplified overlay. Globe shows a draggable geographic projection and a simulated great-circle track.
+- Switch to Window and compare 23A (left, Mount Fuji) with 23K (right, Pacific coast). Try a front or rear row to change the wing angle. In Cockpit, zoom in and drag to inspect the panel. Home recenters the view. Globe shows a draggable geographic projection and a simulated great-circle track.
 - Tap Mount Fuji, or take a snapshot, then save a note. Open Journal and replay it. Log another flight to add a custom record. Multiple notes for the same date, flight number and airport pair count as one flight.
 - Under AI Planner try “Japan for 5 days for 2 adults under RM1500 each”. A local parser and four destinations demonstrate filtering, follow-up inputs and a fixed activity list. Create one free plan per browser, edit it, and try another to view the payment boundary. Neither payment nor AI calls are enabled. Local limits do not enforce commercial quotas.
 - Use Journal → Travel vault for dummy booking references only.
@@ -42,7 +42,8 @@ The journal, screenshots, saved itinerary and demo allowance use browser localSt
 ## Modules and limitations
 
 - app.jsx manages the simulation clock, playback, camera state and app controls. Notifications are in-app examples only.
-- jet.js models the aircraft. Scene.jsx renders the jet over a generated photographic-style background. The background is fixed to the demo location and does not reconstruct live terrain. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
+- jet.js models the aircraft. Scene.jsx renders the jet over a generated photographic-style background. The two window landscapes illustrate the Japan demo and do not reconstruct live terrain. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
+- FlightDeck.jsx draws simulated altitude in feet and the demo heading on a generated cockpit image. Other gauges and the view through the windshield are illustrative. The B2 concept embeds static previews for each side and seating zone.
 - Panels.jsx contains journal, trip planner, settings and discovery views. Vault.jsx handles encrypted references. offline.mjs generates a cache for the production static shell plus sample assets only.
 - Airport coordinates extracted from the public-domain OurAirports airports.csv dataset (https://ourairports.com/data/). Only IATA codes and rounded coordinates are bundled.
 - Map geometry from world-atlas (Natural Earth). Font from Manrope via Fontsource. Icons from Lucide. Aircraft paint and seat layouts are illustrative. Review third-party rights before commercial distribution.

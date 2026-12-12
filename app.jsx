@@ -42,6 +42,7 @@ import {
   Settings2,
   Check,
 } from "lucide-react";
+import FlightDeck from "./FlightDeck";
 import { Scene, Globe } from "./Scene";
 import {
   Home,
@@ -270,7 +271,7 @@ function App() {
     canvas.height = Math.round((h / w) * 960);
     const cx = canvas.getContext("2d");
     cx.scale(960 / w, 960 / w);
-    if (cam !== "Globe") {
+    if (cam !== "Globe" && cam !== "Cockpit") {
       const img = document.querySelector(".sky"),
         s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       if (!img.naturalWidth) return flash("Scenery is still loading");
@@ -297,7 +298,15 @@ function App() {
     const a =
       document.querySelector(".fallback") ||
       document.querySelector(".stage canvas");
+    if (cam === "Cockpit" && !a.dataset.ready)
+      return flash("Scenery is still loading");
     if (a.tagName === "IMG") {
+      if (!a.naturalWidth) return flash("Scenery is still loading");
+      cx.save();
+      if (a.classList.contains("starboard")) {
+        cx.translate(w, 0);
+        cx.scale(-1, 1);
+      }
       const scale = Math.min(w / a.naturalWidth, h / a.naturalHeight);
       cx.drawImage(
         a,
@@ -306,6 +315,7 @@ function App() {
         a.naturalWidth * scale,
         a.naturalHeight * scale,
       );
+      cx.restore();
     } else cx.drawImage(a, 0, 0, w, h);
     if (cam === "Window") {
       cx.fillStyle = "#081326";
@@ -313,10 +323,6 @@ function App() {
       cx.rect(0, 0, w, h);
       cx.roundRect(w * 0.13, h * 0.04, w * 0.74, h * 0.92, 120);
       cx.fill("evenodd");
-    }
-    if (cam === "Cockpit") {
-      cx.fillStyle = "#081326";
-      cx.fillRect(0, h * 0.73, w, h * 0.27);
     }
     entry(canvas.toDataURL("image/jpeg", 0.74));
   }
@@ -350,6 +356,7 @@ function App() {
       flash("MH88 has arrived at Tokyo Narita · Demo");
     }
   }, [end]);
+  const heading = "058";
   const altitude = Math.round(35000 * Math.min(1, p * 10, (1 - p) * 10)),
     v = Math.round(altitude ? 842 + 5 * Math.sin(elapsed / 47) : 0);
   const compact = mini ? " compact" : "";
@@ -481,22 +488,13 @@ function App() {
           <main className="stage">
             {cam === "Globe" ? (
               <Globe p={p} zoom={zoom} reset={reset} />
+            ) : cam === "Cockpit" ? (
+              <FlightDeck feet={altitude} heading={heading} zoom={zoom} reset={reset} />
             ) : (
-              <>
-                <img className="sky" alt="" src={import.meta.env.BASE_URL + "fuji.png"} />
-                <Scene
-                  {...{
-                    cam,
-                    seat,
-                    zoom,
-                    paused: paused || end || !!panel || reduce,
-                    reset,
-                    altitude:
-                      (imperial ? Math.round(altitude * 0.3048) : altitude) +
-                      (imperial ? " m" : " ft"),
-                  }}
-                />
-              </>
+              <Scene
+                {...{ cam, seat, zoom, reset }}
+                paused={paused || end || !!panel || reduce}
+              />
             )}
             {!zen && (
               <>
@@ -637,7 +635,7 @@ function App() {
                     <Btn
                       icon={Minus}
                       label={t("Zoom out")}
-                      run={() => scale(Math.max(0.75, zoom - 0.2))}
+                      run={() => scale(Math.max(cam === "Cockpit" ? 1 : 0.75, zoom - 0.2))}
                     />
                     <Btn
                       icon={RotateCcw}
@@ -715,7 +713,7 @@ function App() {
             <Stat
               icon={Navigation}
               name={t("Heading")}
-              value="058°"
+              value={heading + "°"}
               unit="NE"
             />
             <Stat
@@ -830,8 +828,8 @@ function App() {
             {panel === "Select seat" && (
               <>
                 <p>
-                  Choose a virtual window seat on the A350. The row changes your
-                  view of the wing. This demo does not reserve an airline seat.
+                  A · Left — Mount Fuji. K · Right — Pacific coast. Choose a row
+                  to change your view of the wing. Virtual seats only.
                 </p>
                 <div className="rows">
                   {[7, 12, 19, 23, 28, 34, 41, 48].map((r) => (

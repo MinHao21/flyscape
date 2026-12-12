@@ -27,7 +27,16 @@ try {
   await snap("flight");
   await size(390, 844);
   await click("Window");
+  const scenery = () =>
+    p.locator(".sky").evaluate(async (image) => {
+      await image.decode();
+      return new URL(image.currentSrc).pathname;
+    });
+  assert.match(await scenery(), /fuji\.png$/);
   await click("Seat 23A · Change seat");
+  await click("23K");
+  assert.match(await scenery(), /pacific\.webp$/);
+  await click("Seat 23K · Change seat");
   await click("34K");
   await snap("window");
   await click("Capture a memory");
@@ -48,10 +57,20 @@ try {
   await click("Save to journal");
   await click("Replay memory");
   await click("Pause");
+  assert.match(await scenery(), /pacific\.webp$/);
   await click("Cockpit");
+  const deck = p.locator(".scene[data-ready]");
+  await deck.waitFor();
+  const frame = () => deck.evaluate((c) => c.toDataURL("image/jpeg"));
+  const initial = await frame();
+  await deck.press("ArrowRight");
+  assert.ok((await frame()) !== initial);
+  await deck.press("Home");
+  assert.ok((await frame()) === initial);
   await p.locator(".progress input").focus();
   await p.keyboard.press("Home");
   await p.getByText(/ALT 0 ft/).waitFor();
+  assert.ok((await frame()) !== initial);
   await click("Globe");
   await p.locator(".globe").press("ArrowLeft");
   await click("Journal");

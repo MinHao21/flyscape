@@ -27,7 +27,13 @@ try {
       return i.naturalWidth > 0;
     }),
   );
-  console.log("Offline scene loaded");
+  await button("Window");
+  await button("Seat 23A · Change seat");
+  await button("23K");
+  await page.locator(".sky.starboard").evaluate((i) => i.decode());
+  await button("Cockpit");
+  await page.locator(".scene[data-ready]").waitFor();
+  console.log("Offline aircraft, starboard window and cockpit loaded");
   await button("Journal");
   await button("Travel vault");
   const secret = "test password 123!!";
