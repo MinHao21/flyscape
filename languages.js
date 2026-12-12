@@ -47,6 +47,13 @@ Cockpit|Kokpit|驾驶舱
 Window|Tingkap|舷窗
 Aircraft|Pesawat|飞机
 Globe|Globus|地球
+3D terrain|Bentuk muka bumi 3D|3D 地形
+Loading terrain|Memuatkan rupa bumi|正在加载地形
+3D terrain unavailable. Showing demo scenery.|Rupa bumi 3D tidak tersedia. Memaparkan pemandangan demo.|3D 地形暂不可用，已切换到演示风景。
+Simulated position|Kedudukan simulasi|模拟位置
+Malay Peninsula|Semenanjung Tanah Melayu|马来半岛
+Taiwan east coast|Pantai timur Taiwan|台湾东岸
+Tokyo Bay|Teluk Tokyo|东京湾
 Altitude|Altitud|高度
 Ground speed|Kelajuan|地速
 Heading|Arah|航向

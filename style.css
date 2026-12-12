@@ -1212,3 +1212,75 @@ textarea {
     display: none;
   }
 }
+
+.terrain-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  pointer-events: none;
+}
+.terrain-toggle {
+  position: absolute;
+  left: var(--pad);
+  bottom: 94px;
+  gap: 9px;
+  padding: 10px 13px;
+  font-size: 13px;
+  border-radius: 14px;
+}
+.terrain-toggle i {
+  display: flex;
+  width: 27px;
+  border-radius: 10px;
+  padding: 3px;
+  background: #ffffff42;
+}
+.terrain-toggle i::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+}
+.terrain-toggle[aria-pressed=true] {
+  color: #88e4ff;
+  border-color: #65d5ff96;
+}
+.terrain-toggle[aria-pressed=true] i {
+  justify-content: flex-end;
+  background: #63dafb;
+}
+.terrain-toggle[aria-pressed=true] i::after {
+  background: #06223a;
+}
+.terrain-stops {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-block: 16px;
+}
+.terrain-stops small {
+  grid-column: 1 / -1;
+}
+.terrain-stops button {
+  padding: 10px 5px;
+  border-radius: 10px;
+  background: #45b8e21f;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .terrain-toggle {
+    bottom: 135px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .terrain-toggle {
+    bottom: 57px;
+    padding: 7px;
+    font-size: 11px;
+  }
+}

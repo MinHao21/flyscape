@@ -651,7 +651,7 @@ export function Journal({
     .map((a) => ({
       ...a,
       km: routes([a])[0].km,
-      play: () => replay(a.memory.elapsed, a.memory.cam, a.memory.seat),
+      play: () => replay(a.memory.elapsed, a.memory.cam, a.memory.seat, a.memory.terrain === true),
       edit: () => entry(a.memory, "", a),
       remove: () => {
         if (

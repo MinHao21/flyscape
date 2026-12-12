@@ -2,7 +2,7 @@
 
 A local-first web prototype for desktop and mobile browsers, using a fictionalized MH88 journey from Kuala Lumpur to Tokyo. Built with React, Three.js and D3. No API keys or paid services are needed.
 
-[Live web demo](https://minhao21.github.io/flyscape/) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
+[Live web demo](https://minhao21.github.io/flyscape/) · [3D terrain near Mount Fuji](https://minhao21.github.io/flyscape/?terrain=1#Fly) · [B2 interaction concept](https://minhao21.github.io/flyscape/concept/)
 
 ![Flyscape home with a simulated Kuala Lumpur to Tokyo flight over Mount Fuji](design/home.jpg)
 
@@ -35,6 +35,16 @@ Open http://localhost:3000. The production preview includes a service worker. Wa
 - Under AI Planner try “Japan for 5 days for 2 adults under RM1500 each”. A local parser and four destinations demonstrate filtering, follow-up inputs and a fixed activity list. Create one free plan per browser, edit it, and try another to view the payment boundary. Neither payment nor AI calls are enabled. Local limits do not enforce commercial quotas.
 - Use Journal → Travel vault for dummy booking references only.
 
+## 3D terrain
+
+On Fly, turn on **3D terrain**. Open **MH88** to jump to a paused view near the Malay Peninsula, Taiwan’s east coast, Mount Fuji or Tokyo Bay. Drag to orbit the aircraft or change the direction you look out of the window. Cockpit faces along the course. Globe lets you rotate the terrain and route together. The [terrain link](https://minhao21.github.io/flyscape/?terrain=1#Fly) starts near Fuji. Saved virtual memories remember which scenery was active. Older entries use the original fixed scenery.
+
+The browser uses Three.js, a curved elevation mesh and a simulated great-circle track. It computes position, local course and camera direction on the device. The production service worker caches a 5.3 MiB terrain pack with the app. No map credentials or location queries are needed. WebGL2 and browser gzip decompression are required for terrain. If either is unavailable, the original views remain usable.
+
+Elevation comes from [NOAA ETOPO1 Ice Surface, grid registered](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO1/data/ice_surface/grid_registered/georeferenced_tiff/ETOPO1_Ice_g_geotiff.zip), Amante & Eakins (2009), [doi:10.7289/V5C8276M](https://doi.org/10.7289/V5C8276M). The derived grid uses 6 arc minutes globally and 1 arc minute from 96°E to 146°E and 3°S to 40°N. These are approximately 11 km and 1.85 km at the equator. To regenerate the committed pack, extract the linked TIFF and run `node build-relief.mjs /path/to/ETOPO1_Ice_g_geotiff.tif` with GDAL installed on a little-endian system.
+
+The globe exaggerates relief. The in-flight camera stays at least 450 m above sea level to avoid clipping at demo airports. Colors, clouds and lighting are illustrative. The coarse grid smooths peaks and coastlines. This demo has no live tracking, satellite imagery, airport buildings or real weather and is unsuitable for navigation.
+
 ## Storage and trust boundaries
 
 The journal, screenshots, saved itinerary and demo allowance use browser localStorage without encryption. Journal JSON exports also contain plain text. The vault alone uses AES-256-GCM with a random 96-bit IV per save, a random 128-bit salt and PBKDF2-SHA256 with 600,000 iterations. It stores ciphertext on this device. The passphrase is not persisted. There is no recovery. Clear site data to reset everything, including the vault, cached assets and demo allowance. This prototype is unaudited. Do not enter genuine credentials, private travel data or documents.
@@ -42,8 +52,8 @@ The journal, screenshots, saved itinerary and demo allowance use browser localSt
 ## Modules and limitations
 
 - app.jsx manages the simulation clock, playback, camera state and app controls. Notifications are in-app examples only.
-- jet.js models the aircraft. Scene.jsx renders the jet over a generated photographic-style background. The two window landscapes illustrate the Japan demo and do not reconstruct live terrain. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
-- FlightDeck.jsx draws simulated altitude in feet and the demo heading on a generated cockpit image. Other gauges and the view through the windshield are illustrative. The B2 concept embeds static previews for each side and seating zone.
+- jet.js models the aircraft. Scene.jsx renders the jet over fixed scenery or a georeferenced surface from terrain.js. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
+- FlightDeck.jsx draws simulated altitude in feet and the demo heading on a generated cockpit image. Terrain mode replaces the windshield view. The remaining gauges are illustrative. The B2 concept embeds static previews for each side and seating zone.
 - Panels.jsx contains journal, trip planner, settings and discovery views. Vault.jsx handles encrypted references. offline.mjs generates a cache for the production static shell plus sample assets only.
 - Airport coordinates extracted from the public-domain OurAirports airports.csv dataset (https://ourairports.com/data/). Only IATA codes and rounded coordinates are bundled.
 - Map geometry from world-atlas (Natural Earth). Font from Manrope via Fontsource. Icons from Lucide. Aircraft paint and seat layouts are illustrative. Review third-party rights before commercial distribution.

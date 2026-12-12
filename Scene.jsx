@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as T from "three";
+import { departure, arrival } from "./terrain";
 import { makeJet } from "./jet";
 import {
   geoOrthographic,
@@ -26,21 +27,21 @@ function arrows(el, move) {
     }
   };
 }
-export function Globe({ p = 0, zoom = 1, reset = 0, paths = null }) {
+export function Globe({ p = 0, zoom = 1, reset = 0, paths = null, terrain = null }) {
   const ref = useRef(null),
-    center = useRef(null);
+    center = useRef(null),
+    last = useRef(null);
   useEffect(() => {
     const el = ref.current,
       c = el.getContext("2d"),
-      from = [101.71, 2.74],
-      to = [140.39, 35.77],
+      from = departure,
+      to = arrival,
       at = geoInterpolate(from, to)(p);
     const home = paths?.length
       ? geoInterpolate(...paths[0].path)(0.5)
       : [121, 20];
     const view = center.current?.reset === reset ? center.current.loc : home;
     let [lon, lat] = view;
-    let last;
     function draw() {
       center.current = { reset, loc: [lon, lat] };
       const w = el.clientWidth,
@@ -70,8 +71,16 @@ export function Globe({ p = 0, zoom = 1, reset = 0, paths = null }) {
         c.stroke();
       }
       shape({ type: "Sphere" }, "#123858", "#4daadd", 2);
-      shape(geoGraticule10(), null, "#347298", 0.4);
-      shape(land, "#336682", "#6096ad", 0.65);
+      if (terrain) {
+        const [cx, cy] = g.translate();
+        const radius = r * 1.04;
+        const planet = terrain.globe(lon, lat, Math.min(1800, Math.ceil(radius * 3)));
+        c.drawImage(planet, cx - radius, cy - radius, radius * 2, radius * 2);
+        shape(land, null, "#e1f3ff55", 0.65);
+      } else {
+        shape(geoGraticule10(), null, "#347298", 0.4);
+        shape(land, "#336682", "#6096ad", 0.65);
+      }
       if (paths) {
         const glow = c.createRadialGradient(
           w / 2 - r * 0.34,
@@ -166,22 +175,22 @@ export function Globe({ p = 0, zoom = 1, reset = 0, paths = null }) {
       draw();
     });
     el.onpointerdown = (e) => {
-      last = e;
+      last.current = e;
       el.setPointerCapture(e.pointerId);
     };
     el.onpointermove = (e) => {
-      if (!last) return;
-      lon -= (e.clientX - last.clientX) / 6;
-      lat = Math.max(-85, Math.min(85, lat + (e.clientY - last.clientY) / 6));
-      last = e;
+      if (!last.current) return;
+      lon -= (e.clientX - last.current.clientX) / 6;
+      lat = Math.max(-85, Math.min(85, lat + (e.clientY - last.current.clientY) / 6));
+      last.current = e;
       draw();
     };
-    el.onlostpointercapture = () => (last = null);
+    el.onlostpointercapture = () => (last.current = null);
     const ro = new ResizeObserver(draw);
     ro.observe(el);
     draw();
     return () => ro.disconnect();
-  }, [Math.floor(p * 500), zoom, reset, paths]);
+  }, [p, zoom, reset, paths, terrain]);
   return (
     <canvas
       ref={ref}
@@ -191,13 +200,13 @@ export function Globe({ p = 0, zoom = 1, reset = 0, paths = null }) {
     />
   );
 }
-export function Scene({ cam, seat, paused, zoom, reset }) {
+export function Scene({ cam, seat, paused, zoom, reset, terrain, flight, onUnavailable }) {
   const ref = useRef(null),
     state = useRef({}),
     [fallback, setFallback] = useState(false);
   const sideName =
     cam !== "Window" ? "" : seat.endsWith("A") ? "port" : "starboard";
-  state.current = { paused, zoom };
+  state.current = { paused, zoom, flight };
   useEffect(() => {
     const el = ref.current;
     let renderer;
@@ -209,9 +218,12 @@ export function Scene({ cam, seat, paused, zoom, reset }) {
         preserveDrawingBuffer: true,
       });
     } catch {
+      if (terrain) onUnavailable();
       setFallback(true);
       return;
     }
+    if (terrain) el.before(terrain.canvas);
+    setFallback(false);
     const scene = new T.Scene(),
       jet = makeJet(),
       camera = new T.PerspectiveCamera(26, 1, 0.09, 1500);
@@ -222,19 +234,20 @@ export function Scene({ cam, seat, paused, zoom, reset }) {
     const fill = new T.DirectionalLight(0xfff2e5, 0.5);
     fill.position.set(-20, 10, 50);
     scene.add(fill);
-    let yaw = -0.72,
-      pitch = 0.24,
+    let yaw = terrain ? -0.51 : -0.72,
+      pitch = terrain ? 0.096 : 0.24,
       last,
       time = 0,
       frame,
       prev = 0,
       dirty = true,
+      lastFlight,
       z = 0;
     const side = sideName === "port" ? -1 : 1;
     const seatX = 22 - (parseInt(seat, 10) - 1) * 1.1;
     if (cam === "Window") {
       yaw = 0;
-      pitch = 0.09;
+      pitch = terrain ? -0.06 : 0.09;
     }
     const initial = [yaw, pitch];
     function turn(x, y) {
@@ -281,6 +294,7 @@ export function Scene({ cam, seat, paused, zoom, reset }) {
       if (
         !dirty &&
         z === state.current.zoom &&
+        (!terrain || lastFlight === state.current.flight) &&
         (state.current.paused || t - prev < 42)
       )
         return;
@@ -323,18 +337,33 @@ export function Scene({ cam, seat, paused, zoom, reset }) {
         jet.rotation.x = 0.078 + Math.sin(time * 0.45) * 0.021;
         jet.position.y = Math.sin(time * 0.64) * 0.32;
       } else {
-        camera.fov = 70 / z;
+        camera.fov = (terrain && small ? 82 : 70) / z;
         // The nose points along +X. Sight along the wing from the selected
         // row, keeping the tip near the frame even in a narrow phone viewport.
         const tip = Math.atan2(seatX + 17, 29);
         const offset = Math.min(0.42, Math.atan(0.7 * camera.aspect) * 0.44);
         const bearing = tip - offset * Math.tanh((seatX + 10) / 8);
-        const angle = T.MathUtils.clamp(bearing - side * yaw, -1.2, 1.2);
-        camera.position.set(seatX, 0.51, 3.08 * side);
+        // Look past the leading edge from overwing rows. On a phone the
+        // swept wing would otherwise fill the entire lower half of the view.
+        const overWing = terrain && seatX >= -9 && seatX <= 4;
+        const aim = overWing ? (small ? -0.29 : -0.08) : bearing;
+        const angle = T.MathUtils.clamp(aim - side * yaw, -1.2, 1.2);
+        camera.position.set(seatX, terrain ? 1.56 : 0.51, 3.08 * side);
         dir.set(-Math.sin(angle), Math.tan(pitch), side * Math.cos(angle));
         camera.lookAt(camera.position.clone().add(dir));
       }
       camera.updateProjectionMatrix();
+      if (terrain && w && h) {
+        lastFlight = state.current.flight;
+        const look = camera.getWorldDirection(dir);
+        terrain.view(
+          lastFlight,
+          Math.atan2(look.z, look.x),
+          Math.asin(look.y),
+          camera.fov,
+          w, h,
+        );
+      }
       renderer.render(scene, camera);
       const sky = el.parentElement.querySelector(".sky");
       if (sky) {
@@ -355,17 +384,22 @@ export function Scene({ cam, seat, paused, zoom, reset }) {
         m.material?.map?.dispose();
         m.material?.dispose();
       });
+      terrain?.canvas.remove();
+      // A remounted renderer reuses this WebGL context after a seat change.
+      const gl = renderer.getContext();
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       renderer.dispose();
     };
-  }, [cam, seat, reset]);
+  }, [cam, seat, reset, terrain]);
   return (
     <>
-      <img
+      {!terrain && <img
         key={cam + sideName}
         className={"sky " + sideName}
         alt=""
         src={import.meta.env.BASE_URL + (sideName === "starboard" ? "pacific.webp" : "fuji.png")}
-      />
+      />}
       {fallback && (
         <img
           className={"fallback " + sideName}

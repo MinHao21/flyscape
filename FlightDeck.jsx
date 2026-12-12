@@ -59,11 +59,18 @@ function instruments(ctx, feet, heading) {
   }
 }
 
-export default function FlightDeck({ feet, heading, zoom, reset }) {
+// Windshield outlines in the same reference frame as the instruments.
+const glass = new Path2D(
+  "M0 0 H772 Q790 75 790 286 Q790 300 777 300 Q270 295 0 353 Z " +
+  "M892 0 H1672 V353 Q1380 299 892 300 Q880 300 880 287 Q878 60 892 0 Z",
+);
+
+export default function FlightDeck({ feet, heading, zoom, reset, terrain, flight }) {
   const ref = useRef(null);
   const [plate, setPlate] = useState(null);
   const [failed, setFailed] = useState(false);
   const pan = useRef({ x: 0, y: 0 });
+  const last = useRef(null);
   useEffect(() => {
     const img = new Image();
     img.onload = () => setPlate(img);
@@ -80,7 +87,6 @@ export default function FlightDeck({ feet, heading, zoom, reset }) {
     if (!plate) return;
     const el = ref.current;
     const ctx = el.getContext("2d");
-    let last;
     function draw(dx = 0, dy = 0) {
       const w = el.clientWidth,
         h = el.clientHeight;
@@ -112,19 +118,25 @@ export default function FlightDeck({ feet, heading, zoom, reset }) {
         (offset.y - centerY) * pixel,
       );
       ctx.drawImage(plate, 0, 0);
+      if (terrain) {
+        ctx.save();
+        ctx.clip(glass);
+        ctx.drawImage(terrain.view(flight, 0, -0.085, 26, 1672, 360), 0, 0, 1672, 360);
+        ctx.restore();
+      }
       instruments(ctx, feet, heading);
       el.dataset.ready = "true";
     }
     el.onpointerdown = (e) => {
-      last = e;
+      last.current = e;
       el.setPointerCapture(e.pointerId);
     };
     el.onpointermove = (e) => {
-      if (!last) return;
-      draw(e.clientX - last.clientX, e.clientY - last.clientY);
-      last = e;
+      if (!last.current) return;
+      draw(e.clientX - last.current.clientX, e.clientY - last.current.clientY);
+      last.current = e;
     };
-    el.onlostpointercapture = () => (last = null);
+    el.onlostpointercapture = () => (last.current = null);
     el.onkeydown = (e) => {
       const delta = {
         ArrowLeft: [64, 0],
@@ -142,7 +154,7 @@ export default function FlightDeck({ feet, heading, zoom, reset }) {
     ro.observe(el);
     draw();
     return () => ro.disconnect();
-  }, [plate, zoom, reset, feet, heading]);
+  }, [plate, zoom, reset, feet, heading, terrain, flight]);
   return (
     <>
       <canvas

@@ -42,6 +42,7 @@ import {
   Settings2,
   Check,
 } from "lucide-react";
+import { createTerrain, loadRelief, flightAt } from "./terrain";
 import FlightDeck from "./FlightDeck";
 import { Scene, Globe } from "./Scene";
 import {
@@ -78,6 +79,7 @@ function route() {
   );
 }
 const duration = 23700;
+const terrainLink = new URLSearchParams(location.search).get("terrain") === "1";
 const time = (n) =>
   (n >= 3600 ? Math.floor(n / 3600) + "h " : "") +
   String(Math.floor(n / 60) % 60).padStart(2, "0") +
@@ -143,7 +145,9 @@ function App() {
   const initials = (name.trim() || "JD").slice(0, 2).toUpperCase();
   const [cam, camera] = use("Aircraft"),
     [seat, sit] = use("23A"),
-    [elapsed, seek] = use(20940),
+    [elapsed, seek] = use(terrainLink ? Math.round(duration * 0.967) : 20940),
+    [requested, enableTerrain] = use(terrainLink),
+    [terrain, setTerrain] = use(null),
     [paused, pause] = use(false),
     [rate, speed] = use(1),
     [panel, show] = use(""),
@@ -170,6 +174,28 @@ function App() {
     clearTimeout(msg.current);
     msg.current = setTimeout(() => notify(""), 3300);
   }
+  function unavailable() {
+    enableTerrain(false);
+    flash(t("3D terrain unavailable. Showing demo scenery."));
+  }
+  useEffect(() => {
+    if (!requested || !flying) return;
+    const controller = new AbortController();
+    let engine;
+    function fail() {
+      if (!controller.signal.aborted) unavailable();
+    }
+    loadRelief(controller.signal).then((bytes) => {
+      if (controller.signal.aborted) return;
+      engine = createTerrain(bytes, fail);
+      setTerrain(engine);
+    }).catch(fail);
+    return () => {
+      controller.abort();
+      setTerrain(null);
+      engine?.dispose();
+    };
+  }, [requested, flying]);
   function leave() {
     if (
       dirty.current &&
@@ -241,10 +267,11 @@ function App() {
     key((k) => k + 1);
     close();
   }
-  function replay(t, c = "Aircraft", s = seat) {
-    seek(t);
-    sit(s);
-    change(c);
+  function replay(t, c = "Aircraft", s = seat, relief = requested) {
+    enableTerrain(relief === true);
+    seek(Number.isFinite(t) ? Math.max(0, Math.min(duration, t)) : 0);
+    sit(typeof s === "string" && /^(7|12|19|23|28|34|41|48)[AK]$/.test(s) ? s : "23A");
+    change(views.some(([, name]) => name === c) ? c : "Aircraft");
     pause(false);
   }
   function openPlanner(text) {
@@ -257,7 +284,7 @@ function App() {
       original
         ? original.memory
         : snapshot || text || flying
-          ? { snapshot, text, elapsed, seat, cam }
+          ? { snapshot, text, elapsed, seat, cam, terrain: !!terrain }
           : null,
     );
     show("New entry");
@@ -271,7 +298,10 @@ function App() {
     canvas.height = Math.round((h / w) * 960);
     const cx = canvas.getContext("2d");
     cx.scale(960 / w, 960 / w);
-    if (cam !== "Globe" && cam !== "Cockpit") {
+    if (requested && !terrain) return flash(t("Loading terrain"));
+    if (terrain && (cam === "Aircraft" || cam === "Window")) {
+      cx.drawImage(terrain.canvas, 0, 0, w, h);
+    } else if (cam !== "Globe" && cam !== "Cockpit") {
       const img = document.querySelector(".sky"),
         s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       if (!img.naturalWidth) return flash("Scenery is still loading");
@@ -297,7 +327,7 @@ function App() {
     }
     const a =
       document.querySelector(".fallback") ||
-      document.querySelector(".stage canvas");
+      document.querySelector(".stage canvas.scene, .stage canvas.globe");
     if (cam === "Cockpit" && !a.dataset.ready)
       return flash("Scenery is still loading");
     if (a.tagName === "IMG") {
@@ -356,9 +386,12 @@ function App() {
       flash("MH88 has arrived at Tokyo Narita · Demo");
     }
   }, [end]);
-  const heading = "058";
   const altitude = Math.round(35000 * Math.min(1, p * 10, (1 - p) * 10)),
     v = Math.round(altitude ? 842 + 5 * Math.sin(elapsed / 47) : 0);
+  const flight = React.useMemo(() => flightAt(p, altitude), [p, altitude]);
+  const heading = String(
+    Math.round((flight.course * 180 / Math.PI + 360) % 360),
+  ).padStart(3, "0");
   const compact = mini ? " compact" : "";
   const common = {
     t,
@@ -487,12 +520,13 @@ function App() {
         <>
           <main className="stage">
             {cam === "Globe" ? (
-              <Globe p={p} zoom={zoom} reset={reset} />
+              <Globe p={p} zoom={zoom} reset={reset} terrain={terrain} />
             ) : cam === "Cockpit" ? (
-              <FlightDeck feet={altitude} heading={heading} zoom={zoom} reset={reset} />
+              <FlightDeck feet={altitude} {...{ heading, zoom, reset, terrain, flight }} />
             ) : (
               <Scene
-                {...{ cam, seat, zoom, reset }}
+                {...{ cam, seat, zoom, reset, terrain, flight }}
+                onUnavailable={unavailable}
                 paused={paused || end || !!panel || reduce}
               />
             )}
@@ -586,7 +620,17 @@ function App() {
                     </span>
                   </div>
                 </section>
-                {pin && cam === "Aircraft" && (
+                <button
+                  className="terrain-toggle glass"
+                  aria-label={t("3D terrain")}
+                  aria-pressed={requested}
+                  onClick={() => enableTerrain(!requested)}
+                >
+                  <MountainSnow size={18} />
+                  {t(requested && !terrain ? "Loading terrain" : "3D terrain")}
+                  <i />
+                </button>
+                {pin && !requested && cam === "Aircraft" && (
                   <button
                     className="pin glass"
                     onClick={() => show("Mount Fuji")}
@@ -775,6 +819,20 @@ function App() {
                     onChange={(e) => seek(+e.target.value)}
                   />
                 </label>
+                {terrain && (
+                  <section className="terrain-stops">
+                    <small>{t("Simulated position")} · {flight.lat.toFixed(3)}° N · {flight.lon.toFixed(3)}° E</small>
+                    {[[0.03, "Malay Peninsula"], [0.57, "Taiwan east coast"], [0.967, "Mount Fuji"], [0.988, "Tokyo Bay"]].map(([part, label]) => (
+                      <button key={label} onClick={() => {
+                        seek(Math.round(part * duration));
+                        pause(true);
+                        change(cam);
+                      }}>
+                        <MapPin size={15} />{t(label)}
+                      </button>
+                    ))}
+                  </section>
+                )}
                 <button className="row" onClick={() => show("Select seat")}>
                   <Armchair />
                   Virtual seat {seat}
@@ -800,8 +858,9 @@ function App() {
               <>
                 <p>
                   Flyscape is running a local demonstration of MH88. Flight
-                  data, position, notifications and fares are simulated. The
-                  Mount Fuji backdrop stays the same throughout playback.
+                  data, position, notifications and fares are simulated. 3D terrain
+                  uses NOAA ETOPO1 elevations along a simulated route.
+                  Turn it off for fixed demo scenery.
                 </p>
                 <button className="cta" onClick={() => show("Flight details")}>
                   Flight details
@@ -828,7 +887,7 @@ function App() {
             {panel === "Select seat" && (
               <>
                 <p>
-                  A · Left — Mount Fuji. K · Right — Pacific coast. Choose a row
+                  {terrain ? "A · Left. K · Right. Scenery follows the route." : "A · Left — Mount Fuji. K · Right — Pacific coast."} Choose a row
                   to change your view of the wing. Virtual seats only.
                 </p>
                 <div className="rows">

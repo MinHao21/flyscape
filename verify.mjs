@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { flightAt } from "./terrain.js";
+
+assert.throws(() => flightAt(NaN, 30000), RangeError);
+assert.ok(Math.abs(flightAt(-1, 0).lat - 2.74) < 1e-6);
+assert.ok(Math.abs(flightAt(2, 0).lon - 140.39) < 1e-6);
+assert.ok(flightAt(0, 0).course < flightAt(1, 0).course);
+assert.equal(flightAt(0.5, 35000).altitude, 10.668);
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || chromium.executablePath(),
   args: ["--enable-unsafe-swiftshader"],
@@ -34,6 +42,49 @@ try {
   await button("Cockpit");
   await page.locator(".scene[data-ready]").waitFor();
   console.log("Offline aircraft, starboard window and cockpit loaded");
+  await button("Aircraft");
+  await button("3D terrain");
+  const ground = page.locator(".terrain-surface");
+  await ground.waitFor();
+  const landscape = () => ground.evaluate((c) => c.toDataURL("image/jpeg"));
+  const pacific = await landscape();
+  await page.locator(".identity").click();
+  await button("Mount Fuji");
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".progress input").valueAsNumber ===
+      Math.round(23700 * 0.967),
+  );
+  await page.waitForFunction(
+    (before) =>
+      document.querySelector(".terrain-surface").toDataURL("image/jpeg") !==
+      before,
+    pacific,
+  );
+  await button("Window");
+  const right = await landscape();
+  await button("Seat 23K · Change seat");
+  await button("23A");
+  assert.ok(
+    (await landscape()) !== right,
+    "Opposite windows must face different terrain",
+  );
+  await button("Capture a memory");
+  await page.locator("dialog .fullphoto").evaluate((i) => i.decode());
+  await button("Save to journal");
+  await button("Replay memory");
+  await button("Pause");
+  await ground.waitFor();
+  await button("Cockpit");
+  await page.locator(".scene[data-ready]").waitFor();
+  await button("Globe");
+  await page.locator(".globe").press("ArrowRight");
+  await button("3D terrain");
+  await button("Aircraft");
+  await page.locator(".sky").waitFor();
+  console.log(
+    "Offline terrain, route seeking, side changes, capture and replay passed",
+  );
   await button("Journal");
   await button("Travel vault");
   const secret = "test password 123!!";
