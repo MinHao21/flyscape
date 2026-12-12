@@ -1,0 +1,1122 @@
+.app {
+  --surface: #101f34;
+  --edge: #253852;
+  --dim: #aebed3;
+  --pop: #76dcff;
+  --field: #09182a;
+  --page: #091424;
+  --text: #f5f8ff;
+  --chip: #172d49;
+  color: var(--text);
+}
+.app.light {
+  --surface: #fff;
+  --edge: #d2deec;
+  --dim: #4b6278;
+  --pop: #006194;
+  --field: #f4f8fc;
+  --page: #eff5fb;
+  --text: #0d2239;
+  --chip: #e1f1fd;
+  color-scheme: light;
+}
+.app header,
+.app nav {
+  background: var(--page);
+  border-color: var(--edge);
+}
+.app header {
+  flex: none;
+  position: relative;
+  z-index: 5;
+  padding: 0 max(4vw, calc((100vw - 1380px) / 2));
+}
+.app nav {
+  gap: clamp(15px, 2.1vw, 40px);
+  left: 48%;
+}
+nav button:last-child svg {
+  color: inherit;
+}
+.app nav button:not(.on) {
+  color: var(--dim);
+}
+.app nav button.on,
+.app nav button:hover,
+.app header button:hover {
+  color: var(--pop);
+}
+.app .user {
+  gap: 14px;
+}
+.app .profile {
+  padding-left: 14px;
+  border-color: var(--edge);
+}
+.ai {
+  height: 38px;
+  padding: 0 15px;
+  color: #d3cdff;
+  border-radius: 22px;
+  background: #887bff1a;
+  border: 1px solid #a291ff50;
+  font-size: 13px;
+}
+.light .ai {
+  color: #5438aa;
+}
+.app.light .profile {
+  color: var(--text);
+}
+.app.light .profile b {
+  color: white;
+}
+.light .stage,
+.light footer {
+  color: white;
+  color-scheme: dark;
+}
+.page,
+dialog {
+  color: var(--text);
+  --a: var(--pop);
+  --muted: var(--dim);
+  --line: var(--edge);
+}
+.page {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-color: var(--edge) transparent;
+  background: var(--page);
+}
+.page .workspace {
+  width: 92%;
+  max-width: 1380px;
+  padding: 34px 0 75px;
+  margin: auto;
+}
+.page h1 {
+  font-size: clamp(25px, 2.2vw, 36px);
+  letter-spacing: -0.04em;
+  margin: 0;
+  font-weight: 780;
+}
+.heading {
+  margin-bottom: 25px;
+}
+.date,
+.heroLandmark,
+.badge,
+.airline,
+.pair,
+.numbers,
+.actions,
+.switch,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.date {
+  color: var(--dim);
+  font-weight: 600;
+}
+.homegrid,
+.journalLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.07fr) minmax(315px, 1fr);
+  gap: 24px;
+}
+.hero,
+.sheet,
+.destination,
+.citySide {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  overflow: hidden;
+}
+.hero {
+  isolation: isolate;
+  color: white;
+  min-height: clamp(324px, 26vw, 410px);
+  padding: clamp(24px, 3vw, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 16px;
+}
+.heroImage,
+.poster,
+.destination:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.heroImage {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(4, 20, 44, 0.89) 0%,
+      rgba(4, 23, 52, 0.58) 32%,
+      transparent 72%
+    ),
+    linear-gradient(0deg, #04183191, transparent 44%),
+    url("/fuji.png") center 52% / cover;
+}
+.jet {
+  position: absolute;
+  width: 99%;
+  height: auto;
+  top: 50%;
+  left: 68%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: -1;
+}
+.badge {
+  padding: 7px 12px;
+  border: 1px solid #ffffff40;
+  background: #0e253990;
+  backdrop-filter: blur(10px);
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 720;
+}
+.badge i,
+.airline i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #67f3cb;
+}
+.airline i {
+  background: #c4d2e5;
+  width: 4px;
+  height: 4px;
+}
+.pair {
+  font-size: clamp(34px, 3.25vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  gap: 16px;
+}
+.pair small {
+  display: block;
+  font-weight: 600;
+  color: #f2f7ff;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.pair > span {
+  width: clamp(66px, 7vw, 116px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 19px;
+}
+.pair > span:before,
+.pair > span:after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  width: 29%;
+  top: 50%;
+  border-top: 1px dashed #ffffffb0;
+}
+.pair > span:before {
+  left: 0;
+}
+.pair > span:after {
+  right: 0;
+}
+.pair svg {
+  transform: rotate(45deg);
+  fill: var(--a);
+  color: var(--a);
+}
+.airline {
+  font-size: 13px;
+  color: #f3f7ff;
+}
+.hero .cta,
+.primary {
+  width: max-content;
+  min-height: 45px;
+  padding: 0 20px;
+  font-size: 14px;
+  background: #67d9ff;
+  color: #051d32;
+  border-radius: 12px;
+  font-weight: 800;
+}
+.primary:hover {
+  background: #9ce9ff;
+  color: #051d32;
+}
+.hero .cta {
+  margin-top: 12px;
+}
+.heroLandmark {
+  position: absolute;
+  bottom: 22px;
+  right: 24px;
+  gap: 5px;
+  text-shadow: 0 1px 4px #00122f;
+  font-size: 12px;
+}
+.heroLandmark:hover {
+  color: #b9f1ff;
+}
+.worldcard {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 23px 24px;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 45%, #193756, var(--surface) 65%);
+}
+.light .worldcard {
+  background: var(--surface);
+}
+.worldcard h2 {
+  font-size: 18px;
+}
+.circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  color: var(--dim);
+}
+.earth {
+  position: relative;
+  background: radial-gradient(#11395d, #041123);
+  min-height: 370px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.earth.tiny {
+  flex: 1;
+  min-height: 192px;
+  background: transparent;
+  margin-bottom: 12px;
+}
+.earth canvas {
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.earth > small {
+  position: absolute;
+  bottom: 9px;
+  left: 14px;
+  color: white;
+  background: #102237cc;
+  padding: 4px;
+}
+.mapTools {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  background: #101f33;
+  color: white;
+  border-radius: 11px;
+}
+.mapTools button {
+  width: 44px;
+  height: 44px;
+}
+.mapTools svg {
+  width: 18px;
+}
+.numbers {
+  justify-content: space-evenly;
+  gap: 0;
+  text-align: center;
+}
+.numbers div {
+  flex: 1;
+}
+.numbers div + div {
+  border-left: 1px solid var(--edge);
+}
+.numbers strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.numbers small {
+  font-size: 12px;
+}
+.groupTitle {
+  margin: 32px 0 18px;
+}
+.page .link {
+  min-height: 38px;
+  font-size: 14px;
+}
+.places,
+.experience {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.destination {
+  height: clamp(180px, 15.2vw, 245px);
+  border-radius: 18px;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 21px;
+  color: white;
+  text-align: left;
+  text-shadow: 0 1px 4px #03173460;
+}
+.poster,
+.citySide {
+  background-image: url("/destinations.png");
+  background-size: 201% 201%;
+  transition: transform 0.4s;
+}
+.destination:after {
+  content: "";
+  background: linear-gradient(0deg, #031326f7, #02112668 47%, transparent 86%);
+}
+.destination:hover .poster {
+  transform: scale(1.05);
+}
+.destination:hover {
+  color: white;
+}
+.destination b {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.destination span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.destination .country {
+  font-size: 12px;
+}
+.destination svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  position: absolute;
+  bottom: 20px;
+  right: 18px;
+  background: #ffffff27;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+}
+.caption {
+  display: block;
+  margin: 13px 1px 0;
+}
+.page .row,
+dialog .row {
+  min-height: 46px;
+  color: inherit;
+  border-color: var(--edge);
+}
+.page .row:hover,
+dialog .row:hover,
+.experience button:hover {
+  background: var(--chip);
+}
+.next {
+  background: var(--surface);
+}
+.experience button {
+  padding: 24px 15px;
+  gap: 10px;
+  min-height: 108px;
+  font-size: 15px;
+}
+.experience svg {
+  color: var(--pop);
+}
+.experience svg:last-child {
+  width: 16px;
+}
+.page select,
+.page input,
+.page textarea,
+dialog select,
+dialog input,
+dialog textarea {
+  background: var(--field);
+  border: 1px solid var(--edge);
+  color: var(--text);
+}
+.groupTitle select {
+  width: auto;
+}
+.page .sheet h2 {
+  font-size: 20px;
+}
+.actionsPanel {
+  padding: 26px;
+  margin-bottom: 15px;
+}
+.actionsPanel .tag + h2,
+.actionsPanel form h2 {
+  margin: 20px 0 12px;
+}
+.stats {
+  padding: 22px 15px;
+  margin: 16px 0 22px;
+}
+.stats > small {
+  display: block;
+  text-align: center;
+  margin-top: 15px;
+}
+.switch {
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  gap: 0;
+}
+.switch button {
+  flex: 1;
+  height: 42px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.switch button[aria-pressed="true"] {
+  color: var(--pop);
+  background: var(--chip);
+}
+.filters {
+  margin: 12px 0 17px;
+  flex-wrap: wrap;
+}
+.filters input {
+  width: 180px;
+  margin: 0;
+}
+.actions {
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.actions button {
+  min-height: 42px;
+}
+.log {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.log > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.log h3 {
+  margin: 4px 0;
+}
+.log p {
+  margin: 8px 0;
+}
+.thumbnail {
+  position: relative;
+  width: 31%;
+  max-width: 200px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.thumbnail img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+.thumbnail svg {
+  position: absolute;
+  bottom: 9px;
+  right: 9px;
+  color: white;
+}
+.fullphoto {
+  object-fit: contain;
+  margin-top: 12px;
+}
+.viewer {
+  background: #071326;
+  width: auto;
+  max-height: 95dvh;
+}
+.viewer img {
+  display: block;
+  max-height: 85dvh;
+  max-width: 92vw;
+}
+.viewer button {
+  height: 44px;
+  color: white;
+  padding: 12px;
+}
+.calendar {
+  padding: 14px;
+  margin: 10px 0;
+}
+.calendar .line button {
+  width: 44px;
+  height: 44px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.days button {
+  min-height: 42px;
+  border-radius: 10px;
+  color: var(--pop);
+  background: var(--chip);
+}
+.days button.selected {
+  background: #65d6ff;
+  color: #082139;
+}
+.days button:disabled {
+  background: none;
+  color: var(--dim);
+  opacity: 0.7;
+  cursor: default;
+}
+.citySide {
+  aspect-ratio: 1.5;
+}
+.record {
+  border: 1px solid var(--edge);
+}
+button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
+.page .quote {
+  border-left: 3px solid var(--pop);
+  padding-left: 12px;
+  overflow-wrap: anywhere;
+}
+.page .warning,
+[role="alert"] {
+  color: #ffc984;
+}
+.light .warning,
+.light [role="alert"] {
+  color: #963f04;
+}
+dialog,
+dialog .title {
+  background: var(--surface);
+  color: var(--text);
+}
+.page .cta:hover,
+dialog .cta:hover {
+  color: #06223a;
+}
+.flash {
+  background: #102039;
+  color: #fff;
+  z-index: 10;
+}
+.controls .playback button {
+  min-width: 44px;
+  height: 100%;
+}
+.controls .note {
+  min-height: 44px;
+}
+.progress:focus-within,
+canvas:focus-visible {
+  outline: 3px solid #ffe372;
+  outline-offset: 5px;
+}
+canvas:focus-visible {
+  outline-offset: -4px;
+}
+.app .collapse {
+  width: 40px;
+  min-height: 44px;
+}
+.app .bell {
+  min-width: 42px;
+  height: 44px;
+}
+.reduced * {
+  transition: none !important;
+}
+@media (max-width: 1100px) {
+  .app header {
+    padding: 0 22px;
+  }
+  .app nav {
+    gap: 19px;
+  }
+  .app nav svg {
+    display: none;
+  }
+  .hero {
+    padding: 23px;
+  }
+  .jet {
+    width: 91%;
+    left: 72%;
+    top: 61%;
+  }
+  .homegrid,
+  .journalLayout {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
+  }
+  .places,
+  .experience {
+    gap: 12px;
+  }
+  .destination {
+    padding: 14px;
+  }
+  .worldcard {
+    padding: 16px;
+  }
+  .pair {
+    gap: 12px;
+  }
+  .heroLandmark {
+    bottom: 13px;
+    right: 14px;
+  }
+  .app .user {
+    gap: 6px;
+  }
+  .ai span {
+    display: none;
+  }
+  .ai {
+    width: 40px;
+    padding: 0;
+  }
+}
+@media (max-width: 910px) {
+  .app nav {
+    gap: 12px;
+  }
+  .app nav button {
+    font-size: 12px;
+  }
+  .homegrid,
+  .journalLayout {
+    grid-template-columns: 1fr;
+  }
+  .homegrid .worldcard {
+    display: grid;
+    grid-template-columns: 1fr 150px;
+  }
+  .homegrid .earth.tiny {
+    grid-area: 1/2/3/3;
+    min-height: 128px;
+    margin: 0;
+  }
+  .places,
+  .experience {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero {
+    padding: 30px;
+  }
+  .jet {
+    top: 52%;
+    left: 68%;
+    width: 99%;
+  }
+  .heroLandmark {
+    bottom: 20px;
+  }
+  .heroImage {
+    background-position: center;
+  }
+  .app .user {
+    gap: 0;
+  }
+}
+@media (max-width: 760px) and (min-height: 541px) {
+  .app header {
+    padding: 0 14px;
+    position: static;
+  }
+  .app nav {
+    left: 0;
+    gap: 0;
+    z-index: 6;
+  }
+  .app nav svg {
+    display: inline-block;
+  }
+  .app nav button {
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.1;
+    width: 20%;
+  }
+  .app .profile {
+    padding-left: 7px;
+  }
+  .app .user {
+    gap: 5px;
+  }
+  .ai {
+    height: 36px;
+    width: 36px;
+  }
+  .app .card {
+    width: min(268px, calc(100% - 78px));
+    padding: 10px;
+  }
+  .app .card .line {
+    gap: 2px;
+  }
+  .app .identity {
+    gap: 5px;
+  }
+  .app .status {
+    min-height: 28px;
+  }
+  .app .seat {
+    bottom: 81px;
+    min-height: 44px;
+  }
+  .app .controls {
+    gap: 11px;
+  }
+}
+@media (max-width: 620px) {
+  .page .workspace {
+    padding: 20px 0 30px;
+    width: calc(100% - 32px);
+  }
+  .date {
+    display: none;
+  }
+  .heading {
+    margin-bottom: 16px;
+  }
+  .page h1 {
+    font-size: 24px;
+  }
+  .primary {
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hero {
+    min-height: 330px;
+    padding: 18px;
+    justify-content: start;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 11px;
+  }
+  .hero .cta {
+    margin-top: auto;
+    min-height: 41px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .heroLandmark {
+    bottom: 30px;
+    font-size: 10px;
+  }
+  .heroImage {
+    background:
+      linear-gradient(180deg, #091f42ad, transparent 65%, #081a32bc),
+      url(/fuji.png) 69% center/cover;
+  }
+  .pair {
+    font-size: 30px;
+    gap: 11px;
+  }
+  .pair small {
+    font-size: 12px;
+  }
+  .airline {
+    font-size: 12px;
+  }
+  .jet {
+    top: 63%;
+    left: 49%;
+    width: 145%;
+  }
+  .homegrid .worldcard {
+    grid-template-columns: 1fr 96px;
+    gap: 8px;
+    padding: 12px 12px 16px;
+  }
+  .worldcard h2 {
+    font-size: 16px !important;
+  }
+  .homegrid .earth.tiny {
+    min-height: 104px;
+  }
+  .numbers strong {
+    font-size: 16px;
+  }
+  .numbers small {
+    font-size: 10px;
+  }
+  .groupTitle {
+    margin: 20px 0 12px;
+  }
+  .groupTitle h2,
+  .page h2 {
+    font-size: 18px;
+  }
+  .page .link {
+    font-size: 12px;
+  }
+  .destination {
+    height: 156px;
+    gap: 1px;
+    padding: 11px;
+  }
+  .destination b {
+    font-size: 19px;
+  }
+  .destination svg {
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    background: #071a3391;
+  }
+  .destination span {
+    font-size: 11px;
+  }
+  .experience button {
+    flex-direction: column;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .experience svg:last-child {
+    display: none;
+  }
+  .switch button {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  .actionsPanel {
+    padding: 17px;
+  }
+  .stats {
+    padding: 15px 3px;
+  }
+  .stats > small {
+    font-size: 11px;
+  }
+  .actions {
+    gap: 15px;
+  }
+  .actions button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .filters input {
+    width: 100%;
+  }
+  .filters .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .log {
+    display: block;
+    padding: 12px;
+  }
+  .thumbnail {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 10px;
+  }
+  .page .grid {
+    column-gap: 9px;
+  }
+  .groupTitle select {
+    font-size: 13px;
+  }
+  .page .cta,
+  .page .row {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .app .card {
+    width: calc(100% - 74px);
+  }
+  .app .collapse {
+    width: 30px;
+  }
+  .app .identity small {
+    font-size: 9px;
+  }
+  .app .card .status {
+    font-size: 9px;
+    padding: 4px;
+  }
+  .app .seat {
+    bottom: 79px;
+    padding: 5px;
+  }
+  .homegrid .worldcard {
+    grid-template-columns: 1fr 65px;
+  }
+  .homegrid .earth.tiny {
+    min-height: 85px;
+  }
+  .heroLandmark {
+    font-size: 0;
+  }
+  .heroLandmark svg {
+    width: 23px;
+    height: 23px;
+  }
+  .controls .playback button {
+    min-width: 38px;
+  }
+}
+@media (max-height: 540px) {
+  .app header {
+    padding: 0 9px;
+  }
+  .app nav {
+    gap: 12px;
+    position: static;
+    transform: none;
+  }
+  .app .ai {
+    width: 30px;
+    height: 32px;
+  }
+  .app .brand {
+    font-size: 17px;
+  }
+  .app nav button {
+    font-size: 12px;
+  }
+  .profile {
+    display: none;
+  }
+  .app .controls .playback,
+  .app .controls .note {
+    min-height: 42px;
+  }
+  .page .workspace {
+    padding-top: 15px;
+  }
+  .hero {
+    min-height: 258px;
+    gap: 6px;
+  }
+}
+@media (max-height: 540px) and (max-width: 615px) {
+  .app nav button {
+    font-size: 10px;
+  }
+  .app nav {
+    gap: 7px;
+  }
+  .app .brand {
+    font-size: 13px;
+  }
+  .app .bell {
+    min-width: 24px;
+  }
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 1px;
+}
+.page .sheet.log {
+  margin-top: 12px;
+}
+.app .flash {
+  top: auto;
+  bottom: 85px;
+  pointer-events: none;
+}
+.app .card .line .status {
+  flex-shrink: 1;
+}
+.page .next {
+  overflow-wrap: anywhere;
+}
+:lang(ms) .card .line .status {
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  :lang(ms) .card .identity small {
+    font-size: 9px;
+  }
+  :lang(ms) .airline {
+    font-size: 11px;
+  }
+  :lang(ms) .heroLandmark {
+    font-size: 0;
+  }
+  :lang(ms) .worldcard h2 {
+    font-size: 14px !important;
+  }
+  .app .seat {
+    font-size: 11px;
+  }
+  .app .switch button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .app .controls .playback button {
+    width: 44px;
+  }
+  .app .controls .seat {
+    max-width: 100px;
+  }
+  .app .seat {
+    gap: 2px;
+  }
+  .app .seat svg {
+    width: 14px;
+  }
+}
+.light p:not(.warning):not([role="alert"]) {
+  color: var(--dim);
+}
+.light .page .cta,
+.light dialog .cta {
+  background: #61d6ff;
+}
+.light .profile b {
+  color: white;
+}
+.app .title button {
+  height: 44px;
+  width: 44px;
+}
+.light .hero .pair svg {
+  color: #62d6ff;
+  fill: currentColor;
+}

@@ -1,0 +1,37 @@
+{
+  "name": "flyscape",
+  "version": "1.0.0",
+  "description": "A flight visualization and travel journal web prototype.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node check.mjs",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build && node offline.mjs",
+    "start": "vite preview --host 0.0.0.0 --port 3000 --strictPort",
+    "format": "prettier --write *.jsx *.js *.css *.mjs index.html"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "d3-geo": "^3.1.2",
+    "fflate": "^0.8.4",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.90.0",
+    "playwright": "^1.66.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "vite": "^8.4.2",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "private": true
+}

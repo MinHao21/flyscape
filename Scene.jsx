@@ -1,0 +1,391 @@
+import React, { useEffect, useRef, useState } from "react";
+import * as T from "three";
+import { makeJet } from "./jet";
+import {
+  geoOrthographic,
+  geoPath,
+  geoGraticule10,
+  geoInterpolate,
+  geoDistance,
+} from "d3-geo";
+import { feature } from "topojson-client";
+import world from "world-atlas/countries-110m.json";
+const land = feature(world, world.objects.countries);
+function arrows(el, move) {
+  el.onkeydown = (e) => {
+    const delta = {
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      Home: [0, 0],
+    }[e.key];
+    if (delta) {
+      e.preventDefault();
+      move(...delta);
+    }
+  };
+}
+export function Globe({ p = 0, zoom = 1, reset = 0, paths = null }) {
+  const ref = useRef(null),
+    center = useRef(null);
+  useEffect(() => {
+    const el = ref.current,
+      c = el.getContext("2d"),
+      from = [101.71, 2.74],
+      to = [140.39, 35.77],
+      at = geoInterpolate(from, to)(p);
+    const home = paths?.length
+      ? geoInterpolate(...paths[0].path)(0.5)
+      : [121, 20];
+    const view = center.current?.reset === reset ? center.current.loc : home;
+    let [lon, lat] = view;
+    let last;
+    function draw() {
+      center.current = { reset, loc: [lon, lat] };
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      el.width = w * 2;
+      el.height = h * 2;
+      c.scale(2, 2);
+      const r = Math.min(w, h) * (paths ? 0.465 : 0.85) * zoom,
+        g = geoOrthographic()
+          .translate(
+            paths
+              ? [w / 2, h / 2]
+              : [w * (w > 760 ? 0.56 : 0.5), h * (w > 760 ? 0.48 : 0.56)],
+          )
+          .scale(r)
+          .rotate([-lon, -lat]),
+        path = geoPath(g, c);
+      function shape(o, fill, line, width) {
+        c.beginPath();
+        path(o);
+        if (fill) {
+          c.fillStyle = fill;
+          c.fill();
+        }
+        c.strokeStyle = line;
+        c.lineWidth = width;
+        c.stroke();
+      }
+      shape({ type: "Sphere" }, "#123858", "#4daadd", 2);
+      shape(geoGraticule10(), null, "#347298", 0.4);
+      shape(land, "#336682", "#6096ad", 0.65);
+      if (paths) {
+        const glow = c.createRadialGradient(
+          w / 2 - r * 0.34,
+          h / 2 - r * 0.46,
+          0,
+          w / 2,
+          h / 2,
+          r,
+        );
+        glow.addColorStop(0, "#79ddff50");
+        glow.addColorStop(0.72, "#030f2855");
+        glow.addColorStop(1, "#010e2299");
+        shape({ type: "Sphere" }, glow, "#64d6ff", 1);
+        const seen = new Set(),
+          boxes = [];
+        for (const { path, from, to } of paths) {
+          shape({ type: "LineString", coordinates: path }, null, "#62f7eb", 2);
+          path.forEach((loc, i) => {
+            const code = i ? to : from;
+            if (geoDistance(loc, [lon, lat]) > Math.PI / 2 || seen.has(code))
+              return;
+            seen.add(code);
+            const [x, y] = g(loc);
+            c.fillStyle = "#fff";
+            c.beginPath();
+            c.arc(x, y, 3.7, 0, 2 * Math.PI);
+            c.fill();
+            c.font = "bold 12px sans-serif";
+            if (w > 240 && h > 215) {
+              for (const [u, v] of [
+                [x + 6, y - 5],
+                [x - 33, y + 14],
+                [x - 35, y - 8],
+                [x + 8, y + 17],
+              ]) {
+                if (
+                  u < 0 ||
+                  u + 29 > w ||
+                  v < 13 ||
+                  v > h ||
+                  boxes.some(
+                    ([a, b]) => Math.abs(a - u) < 34 && Math.abs(b - v) < 15,
+                  )
+                )
+                  continue;
+                boxes.push([u, v]);
+                c.fillText(code, u, v);
+                break;
+              }
+            }
+          });
+        }
+        return;
+      }
+      shape({ type: "LineString", coordinates: [from, to] }, null, "#ddd", 2);
+      shape(
+        { type: "LineString", coordinates: [from, at] },
+        null,
+        "#46e6ff",
+        4,
+      );
+      for (const [loc, txt] of [
+        [from, "KUL"],
+        [to, "NRT"],
+        [at, "✈"],
+      ]) {
+        if (geoDistance(loc, [lon, lat]) > Math.PI / 2) continue;
+        const [x, y] = g(loc);
+        c.fillStyle = "white";
+        c.font = "bold 15px sans-serif";
+        if (txt === "✈") {
+          c.save();
+          c.translate(x, y);
+          c.rotate(-0.6);
+          c.font = "36px sans-serif";
+          c.fillStyle = "#74f7ff";
+          c.fillText(txt, -14, 12);
+          c.restore();
+        } else {
+          c.fillRect(x - 4, y - 4, 8, 8);
+          c.fillText(txt, x + 10, y - 8);
+        }
+      }
+    }
+    arrows(el, (x, y) => {
+      if (!x && !y) {
+        [lon, lat] = home;
+      } else {
+        lon -= x * 8;
+        lat = Math.max(-85, Math.min(85, lat + y * 8));
+      }
+      draw();
+    });
+    el.onpointerdown = (e) => {
+      last = e;
+      el.setPointerCapture(e.pointerId);
+    };
+    el.onpointermove = (e) => {
+      if (!last) return;
+      lon -= (e.clientX - last.clientX) / 6;
+      lat = Math.max(-85, Math.min(85, lat + (e.clientY - last.clientY) / 6));
+      last = e;
+      draw();
+    };
+    el.onlostpointercapture = () => (last = null);
+    const ro = new ResizeObserver(draw);
+    ro.observe(el);
+    draw();
+    return () => ro.disconnect();
+  }, [Math.floor(p * 500), zoom, reset, paths]);
+  return (
+    <canvas
+      ref={ref}
+      className="globe"
+      tabIndex={0}
+      aria-label="Route globe. Drag or use arrow keys to rotate. Home resets."
+    />
+  );
+}
+export function Scene({ cam, seat, paused, zoom, reset, altitude }) {
+  const ref = useRef(null),
+    state = useRef({}),
+    [fallback, setFallback] = useState(false);
+  state.current = { paused, zoom };
+  useEffect(() => {
+    const el = ref.current;
+    let renderer;
+    try {
+      renderer = new T.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        canvas: el,
+        preserveDrawingBuffer: true,
+      });
+    } catch {
+      setFallback(true);
+      return;
+    }
+    const scene = new T.Scene(),
+      jet = makeJet(),
+      camera = new T.PerspectiveCamera(26, 1, 0.09, 1500);
+    scene.add(jet, new T.HemisphereLight(0xeaf4ff, 0x889dce, 1.66));
+    const sun = new T.DirectionalLight(0xffedd5, 2.04);
+    sun.position.set(-60, 80, -30);
+    scene.add(sun);
+    const fill = new T.DirectionalLight(0xfff2e5, 0.5);
+    fill.position.set(-20, 10, 50);
+    scene.add(fill);
+    let yaw = -0.72,
+      pitch = 0.24,
+      last,
+      time = 0,
+      frame,
+      prev = 0,
+      dirty = true,
+      z = 0;
+    const side = seat.endsWith("A") ? -1 : 1,
+      row = parseInt(seat);
+    if (cam === "Window") {
+      yaw = side === -1 ? 0.37 : -0.37;
+      pitch = 0.035;
+    }
+    if (cam === "Cockpit") {
+      yaw = Math.PI / 2;
+      pitch = 0;
+    }
+    const initial = [yaw, pitch];
+    function turn(x, y) {
+      yaw += x;
+      pitch = T.MathUtils.clamp(pitch + y, -1.22, 1.22);
+      if (cam === "Window") yaw = T.MathUtils.clamp(yaw, -1.05, 1.08);
+      if (cam === "Cockpit") yaw = T.MathUtils.clamp(yaw, 1, 2.1);
+      dirty = true;
+    }
+    arrows(el, (x, y) => {
+      if (!x && !y) [yaw, pitch] = initial;
+      turn(x * 0.13, y * 0.1);
+    });
+    function resize() {
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      dirty = true;
+    }
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    resize();
+    el.onpointerdown = (e) => {
+      last = e;
+      el.setPointerCapture(e.pointerId);
+    };
+    el.onpointermove = (e) => {
+      if (!last) return;
+      turn(
+        (e.clientX - last.clientX) * 0.007,
+        (e.clientY - last.clientY) * 0.006,
+      );
+      last = e;
+      dirty = true;
+    };
+    el.onlostpointercapture = () => (last = null);
+    function render(t) {
+      frame = requestAnimationFrame(render);
+      if (
+        !dirty &&
+        z === state.current.zoom &&
+        (state.current.paused || t - prev < 42)
+      )
+        return;
+      time += Math.min(60, t - prev) * (state.current.paused ? 0 : 0.001);
+      prev = t;
+      dirty = false;
+      z = state.current.zoom;
+      const w = el.clientWidth,
+        h = el.clientHeight,
+        small = w < 760;
+      const dir = new T.Vector3(
+        Math.sin(yaw) * Math.cos(pitch),
+        Math.sin(pitch),
+        Math.cos(yaw) * Math.cos(pitch),
+      );
+      camera.clearViewOffset();
+      if (cam === "Aircraft") {
+        camera.fov = 26;
+        camera.position.copy(
+          dir.multiplyScalar(
+            Math.max(
+              112,
+              w < 371
+                ? 190 / camera.aspect
+                : small
+                  ? 153 / camera.aspect
+                  : 253 / camera.aspect,
+            ) / z,
+          ),
+        );
+        camera.lookAt(0, 1, 0);
+        camera.setViewOffset(
+          w,
+          h,
+          -w * (w < 371 ? -0.01 : small ? 0.06 : 0.073),
+          -h * (small ? 0.08 : 0.032),
+          w,
+          h,
+        );
+        jet.rotation.x = 0.078 + Math.sin(time * 0.45) * 0.021;
+        jet.position.y = Math.sin(time * 0.64) * 0.32;
+      } else {
+        camera.fov = 70 / z;
+        if (cam === "Window") {
+          camera.position.set(22 - (row - 1) * 1.1, 0.51, 3.08 * side);
+          dir.z *= side;
+          dir.x *= side;
+        } else camera.position.set(33.6, 1, 0);
+        camera.lookAt(camera.position.clone().add(dir));
+        jet.visible = cam === "Window";
+      }
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+      const sky = el.parentElement.querySelector(".sky");
+      if (sky) {
+        sky.style.transform =
+          "scale(" +
+          (cam === "Aircraft" ? 1.02 : 1.34) +
+          ") translate(" +
+          ((cam === "Aircraft" ? 0 : cam === "Window" ? yaw : yaw - 1.57) * 10 +
+            Math.sin(time * 0.2)) +
+          "%, " +
+          (cam === "Aircraft" ? 0 : pitch * 9) +
+          "%)";
+      }
+    }
+    render(0);
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      jet.traverse((m) => {
+        m.geometry?.dispose();
+        m.material?.map?.dispose();
+        m.material?.dispose();
+      });
+      renderer.dispose();
+    };
+  }, [cam, seat, reset]);
+  return (
+    <>
+      {fallback && cam !== "Cockpit" && (
+        <img
+          className="fallback"
+          src={"/" + cam + ".png"}
+          alt="Static flight preview"
+        />
+      )}
+      <canvas
+        ref={ref}
+        className="scene"
+        tabIndex={0}
+        aria-label={
+          "3D " +
+          cam +
+          " scene, drag or use arrow keys to look around. Home resets."
+        }
+      />
+      {cam === "Window" && <div className="rim" />}
+      {cam === "Cockpit" && (
+        <div className="cockpit">
+          <i />
+          <i />
+          <b>ALT {altitude}　 •　 HDG 058°　 •　 NAV</b>
+        </div>
+      )}
+    </>
+  );
+}

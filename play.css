@@ -1,0 +1,635 @@
+.app .user .playIcon {
+  width: 39px;
+  height: 42px;
+  position: relative;
+  color: var(--pop);
+}
+.paired:after {
+  position: absolute;
+  content: "";
+  top: 3px;
+  right: 0;
+  border-radius: 50%;
+  background: #54e2ac;
+  width: 8px;
+  height: 8px;
+}
+.page .playInvite {
+  margin-top: 26px;
+  background: linear-gradient(100deg, #249fed15, #ad72ee12);
+}
+.playInvite small {
+  margin-left: 12px;
+}
+.playHub {
+  padding-bottom: 30px;
+}
+.playHub .heading h1 button {
+  font-size: 20px;
+}
+.miniTrip,
+.miniTrip button,
+.peerTag,
+.scores {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.miniTrip button {
+  height: 42px;
+}
+.miniTrip svg,
+.peerTag svg {
+  color: var(--pop);
+  width: 17px;
+}
+.playHero {
+  padding: 32px 4%;
+  border-radius: 22px;
+  position: relative;
+  isolation: isolate;
+  color: white;
+  overflow: hidden;
+  background: #0f3763;
+}
+.gameSky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #0c2246 4%, #103664df 38%, #285fc93d 85%),
+    url(/fuji.png) center 40% / cover;
+}
+.playHero h2 {
+  font-size: clamp(30px, 3.2vw, 58px);
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+}
+.app .playHero p {
+  margin: 8px 0 22px;
+  color: white;
+  max-width: min(54%, 445px);
+}
+.join {
+  background: #0f244984;
+  border: 1px solid #fff7;
+  padding: 0 18px;
+  min-height: 45px;
+  margin-left: 11px;
+  border-radius: 12px;
+}
+.gameIllustration {
+  position: absolute;
+  left: 74%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  transform: rotate(8deg);
+  z-index: -1;
+}
+.gameIllustration span {
+  grid-area: 1/1;
+  width: clamp(90px, 10vw, 148px);
+  aspect-ratio: 0.73;
+  background: linear-gradient(145deg, #ffa77b, #dc6462);
+  color: white;
+  border: 4px solid white;
+  box-shadow: 0 12px 22px #10254755;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  transform: translate(-70%, 10%) rotate(-24deg);
+  font-size: 60px;
+}
+.gameIllustration span:nth-child(2) {
+  background: linear-gradient(145deg, #22cccb, #0e7ca6);
+  transform: translate(70%, 10%) rotate(21deg);
+}
+.gameIllustration span:last-child {
+  background: linear-gradient(135deg, #fff, #d9ecff);
+  color: #163d6c;
+  transform: none;
+}
+.playHub .switch button {
+  padding: 0 17px;
+  white-space: nowrap;
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.games button {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  padding-bottom: 16px;
+  gap: 5px;
+  border-radius: 16px;
+}
+.games button:hover {
+  border-color: var(--pop);
+  color: var(--pop);
+}
+.games button > span,
+.games button > small {
+  display: flex;
+  align-items: center;
+  margin: 0 18px;
+  gap: 7px;
+}
+.games button > span {
+  margin-top: 9px;
+  font-size: 18px;
+  justify-content: space-between;
+  font-weight: 770;
+}
+.gameArt {
+  width: 100%;
+  height: clamp(120px, 10vw, 175px);
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at bottom, #5997ca, #11355a);
+}
+.gameArt > * {
+  grid-area: 1/1;
+}
+.gameArt b {
+  width: 60px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  background: #f4fdff;
+  color: #08294e;
+  box-shadow: 0 6px 12px #0c254645;
+  border-radius: 7px;
+  border: 2px solid white;
+  transform: rotate(-22deg) translate(-65%);
+  font-size: 21px;
+}
+.gameArt b:nth-child(2) {
+  transform: rotate(-4deg);
+  color: #e5425e;
+}
+.gameArt b:last-child {
+  transform: rotate(24deg) translate(68%);
+}
+.gameArt.skyline {
+  background: linear-gradient(135deg, #8062ab, #ec976e);
+}
+.skyline.gameArt b {
+  color: white;
+  background: #e9515b;
+}
+.skyline.gameArt b:nth-child(2) {
+  background: #1b4d98;
+}
+.skyline.gameArt b:last-child {
+  background: #15888c;
+}
+.gameArt.airport {
+  background:
+    linear-gradient(130deg, #00698cbf, #202f69a6),
+    url("/fuji.png") center/cover;
+}
+.airport b {
+  width: 82px;
+  height: 46px;
+  border: 0;
+  border-top: 9px solid #25bade;
+  font-size: 16px;
+  position: relative;
+}
+.airport b:nth-child(2) {
+  border-color: #ff8958;
+  transform: translateY(-20%);
+}
+.airport b:last-child {
+  border-color: #425aaa;
+}
+.memory {
+  background: linear-gradient(130deg, #263978, #705aba);
+}
+.memory > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  transform: rotate(-13deg);
+}
+.memory svg {
+  width: 43px;
+  height: 43px;
+  padding: 9px;
+  background: #9ce5ff;
+  border-radius: 9px;
+  color: #0d4380;
+}
+.memory svg:nth-child(1),
+.memory svg:last-child {
+  background: #ffe5ad;
+  color: #af5504;
+}
+.guess {
+  background: linear-gradient(115deg, #09406d, #198d91);
+}
+.guess svg {
+  width: 96px;
+  height: 96px;
+  color: #aff9e0;
+  stroke-width: 1.2;
+}
+.guess svg:last-child {
+  width: 45px;
+  height: 45px;
+  color: white;
+  fill: #ed715d;
+  transform: translate(65%, -58%);
+}
+.gomoku {
+  background: linear-gradient(115deg, #133665, #427ebb);
+}
+.gomoku > div {
+  display: grid;
+  grid-template-columns: repeat(5, 23px);
+  gap: 5px;
+  transform: rotate(-13deg);
+  border-radius: 11px;
+  background: #cf9c66;
+  padding: 12px;
+  box-shadow:
+    0 5px #925e39,
+    0 15px 30px #17203355;
+}
+.gomoku i {
+  height: 23px;
+  background: #f0f6ff;
+  border-radius: 50%;
+}
+.gomoku i:nth-child(3n) {
+  background: #14253e;
+}
+.gomoku i:nth-child(4n + 1) {
+  opacity: 0;
+}
+.gameWrap {
+  max-width: 720px;
+  margin: 10px auto;
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  padding: 24px;
+}
+.gameWrap h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gameWrap .gameArt {
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  max-width: min(100%, 54vh);
+  margin: 18px auto;
+  background: #dbb081;
+  border: 4px solid #b78454;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.board button {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid #996d3d55;
+}
+.board button:disabled {
+  opacity: 1;
+}
+.board button:hover:not(:disabled),
+.board button:focus-visible {
+  background: white;
+}
+.stone {
+  display: inline-block;
+  width: 79%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 2px 2px #57341a66;
+}
+.stone1 {
+  background: radial-gradient(circle at 33% 30%, #415265, #0a1928 70%);
+}
+.stone2 {
+  background: radial-gradient(circle at 33% 30%, white, #ccd2d8);
+}
+.stone.latest {
+  outline: 2px solid #1177c0;
+}
+.boardTitle span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.boardTitle .stone {
+  width: 17px;
+  border: 1px solid var(--dim);
+}
+.memoryDeck,
+.answers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 440px;
+  margin: 18px auto;
+}
+.memoryDeck button,
+.answers button,
+.scores span {
+  background: var(--chip);
+  border: 1px solid var(--edge);
+  color: var(--pop);
+  border-radius: 12px;
+  aspect-ratio: 1;
+}
+.memoryDeck .match,
+.answers .correct {
+  background: #53dbb7;
+  color: #09283d;
+  opacity: 1;
+}
+.memoryDeck .turn,
+.scores span.turn {
+  background: var(--pop);
+  color: var(--page);
+  opacity: 1;
+}
+.scores span {
+  aspect-ratio: auto;
+  padding: 8px 16px;
+}
+.answers {
+  grid-template-columns: 1fr 1fr;
+}
+.answers button {
+  aspect-ratio: auto;
+  min-height: 62px;
+}
+.answers .wrong {
+  background: #a3314c;
+  opacity: 1;
+  color: white;
+}
+.question,
+.handoff {
+  text-align: center;
+  padding: 26px 0;
+}
+.question h1,
+.handoff h2 {
+  justify-content: center;
+  margin: 12px 0;
+}
+.handoff > svg {
+  color: var(--pop);
+  width: 35px;
+  height: 35px;
+}
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 18px 0;
+}
+.playingCard {
+  display: grid;
+  place-items: center;
+  background: #f8f9ff;
+  color: #0a1a39;
+  min-width: 52px;
+  aspect-ratio: 0.75;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 17px;
+}
+.suit0,
+.suit2 {
+  color: #bc2446;
+}
+.hand button[aria-pressed="true"] {
+  outline: 3px solid var(--pop);
+  border-radius: 7px;
+  transform: translateY(-6px);
+}
+.pairing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.qr {
+  width: 100%;
+  max-width: 330px;
+  margin: 15px auto;
+  display: block;
+}
+.scanPhoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--chip);
+  position: relative;
+  min-height: 48px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.scanPhoto input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.scanPhoto:focus-within {
+  outline: 2px solid var(--pop);
+}
+summary {
+  cursor: pointer;
+}
+.playHero button {
+  vertical-align: middle;
+}
+@media (max-width: 990px) {
+  .app header .user {
+    gap: 0;
+  }
+  .app header nav {
+    left: 46%;
+    gap: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .app header nav {
+    left: 0;
+    gap: 0;
+  }
+  .app .user .playIcon {
+    width: 33px;
+  }
+  .playHub .heading,
+  .playHub .groupTitle {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .miniTrip button {
+    height: 31px;
+  }
+  .playHero {
+    padding: 20px;
+  }
+  .gameIllustration {
+    left: 79%;
+    top: 35%;
+  }
+  .gameIllustration span {
+    width: 55px;
+    font-size: 25px;
+    border-width: 2px;
+    border-radius: 7px;
+  }
+  .playHero h2 {
+    font-size: 24px;
+    max-width: 63%;
+  }
+  .app .playHero p {
+    font-size: 12px;
+    max-width: 62%;
+  }
+  .playHero button {
+    font-size: 12px;
+    padding: 0 10px;
+    gap: 4px;
+  }
+  .playHero .badge {
+    font-size: 10px;
+  }
+  .playHub .switch {
+    width: 100%;
+  }
+  .playHub .switch button {
+    padding: 0 4px;
+  }
+  .games {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .games button > span,
+  .games button > small {
+    margin: 4px 11px 0;
+    font-size: 14px;
+  }
+  .games button > small {
+    font-size: 11px;
+  }
+  .games .gameArt {
+    height: 108px;
+  }
+  .games .gameArt > * {
+    scale: 0.74;
+  }
+  .gameWrap {
+    padding: 14px;
+  }
+  .gameWrap .line {
+    flex-wrap: wrap;
+  }
+  .pairing {
+    display: block;
+  }
+  .board {
+    max-width: 100%;
+  }
+  .playingCard {
+    min-width: 42px;
+    font-size: 14px;
+  }
+  .gameWrap .primary {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .app .user .playIcon {
+    width: 29px;
+  }
+  .playHero {
+    padding: 15px;
+  }
+  .app .brand {
+    gap: 4px;
+    font-size: 19px;
+  }
+  .games button > span {
+    font-size: 13px;
+  }
+  .playHero button svg {
+    display: none;
+  }
+}
+.playHero > .badge {
+  display: inline-flex;
+}
+.gameIllustration {
+  left: 67%;
+  top: 21%;
+}
+.playHub .playHero h2 {
+  font-size: clamp(29px, 3.2vw, 52px);
+}
+@media (max-width: 760px) {
+  .gameIllustration {
+    top: 33%;
+    left: 73%;
+  }
+  .playHub .playHero h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .playHub .miniTrip button {
+    height: 38px;
+  }
+  .playHub .switch button {
+    white-space: normal;
+  }
+  .playHero .badge {
+    max-width: 96%;
+    flex-wrap: wrap;
+  }
+  .playHub .gameWrap .board button {
+    min-width: 0;
+    min-height: 0;
+  }
+  .app .playHero p {
+    max-width: 65%;
+  }
+}
+@media (max-width: 380px) {
+  .playHero .gameIllustration {
+    left: 79%;
+    top: 40%;
+  }
+  .playHero button {
+    font-size: 11px;
+  }
+  .playInvite small {
+    display: none;
+  }
+}

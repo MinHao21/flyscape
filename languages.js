@@ -1,0 +1,232 @@
+const dict = new Map(
+  `Home|Utama|首页
+Explore|Terokai|探索
+Fly|Terbang|飞行
+Journal|Jurnal|日志
+Profile|Profil|个人
+AI Planner|Perancang AI|AI 规划
+Good morning|Selamat pagi|早上好
+Good afternoon|Selamat petang|下午好
+Good evening|Selamat malam|晚上好
+Enter flight|Masuk penerbangan|进入航班
+View flight|Lihat penerbangan|查看航班
+My travel globe|Globus saya|我的旅行地球
+Flights|Penerbangan|航班
+Airports|Lapangan|机场
+Distance (km)|Jarak (km)|距离 (km)
+Explore destinations|Terokai destinasi|探索目的地
+View all|Semua|查看全部
+From|Dari|出发
+To|Ke|到达
+Japan|Jepun|日本
+Singapore|Singapura|新加坡
+Thailand|Thailand|泰国
+Mount Fuji|Gunung Fuji|富士山
+Sample return fares from Kuala Lumpur per adult.|Contoh tambang pergi balik dari Kuala Lumpur untuk seorang dewasa.|从吉隆坡出发的成人往返票价示例。
+Your journal|Jurnal anda|你的日志
+Open journal|Buka jurnal|打开日志
+Log your first flight or save a virtual memory.|Catat penerbangan pertama atau simpan kenangan maya.|记录首次航程或保存虚拟飞行回忆。
+Plan a trip|Rancang|规划行程
+From Kuala Lumpur|Dari Kuala Lumpur|吉隆坡出发
+All fares|Semua tambang|所有票价
+Flight experiences|Pengalaman penerbangan|飞行体验
+View route|Lihat laluan|查看航线
+Fly in seat 23A|Kerusi 23A|从 23A 看风景
+Play from departure|Main dari awal|从起飞开始
+Demo flight|Simulasi|模拟航班
+Flight details|Butiran penerbangan|航班详情
+Flight progress|Kemajuan penerbangan|飞行进度
+complete|selesai|完成
+left|lagi|剩余
+In flight|Terbang|飞行中
+Paused|Jeda|已暂停
+Arrived|Tiba|已抵达
+Climbing|Mendaki|爬升
+Descending|Menurun|下降
+Cockpit|Kokpit|驾驶舱
+Window|Tingkap|舷窗
+Aircraft|Pesawat|飞机
+Globe|Globus|地球
+Altitude|Altitud|高度
+Ground speed|Kelajuan|地速
+Heading|Arah|航向
+Distance flown|Jarak|已飞距离
+Add note|Catat|写日志
+Capture a memory|Rakam kenangan|拍摄回忆
+Select seat|Pilih kerusi|选择座位
+Seat|Kerusi|座位
+Change seat|Tukar kerusi|更换座位
+Zoom in|Zum masuk|放大
+Zoom out|Zum keluar|缩小
+Reset camera|Tetapkan semula|重置镜头
+Immersive mode|Mod imersif|沉浸模式
+Exit immersive mode|Keluar mod imersif|退出沉浸模式
+Change playback speed|Tukar kelajuan|调整速度
+Pause|Jeda|暂停
+Play|Main|播放
+Replay|Main semula|重播
+Personal|Peribadi|个人
+Virtual|Maya|虚拟
+Upcoming|Akan datang|即将出发
+Travel tools|Alat perjalanan|旅行工具
+Travel vault|Peti selamat|旅行保险箱
+Expenses|Belanja|花费
+Expense (RM)|Belanja (RM)|费用 (RM)
+New entry|Catatan baru|新增记录
+Flight type|Jenis penerbangan|航班类别
+Flight number|No. penerbangan|航班号
+Date|Tarikh|日期
+Flight notes|Nota penerbangan|飞行笔记
+Auto|Auto|自动
+Entry saved|Disimpan|已保存
+Unencrypted local demo. Use sample data only. Keep sensitive details out of notes.|Demo tempatan tanpa penyulitan. Gunakan data contoh sahaja. Jangan masukkan maklumat sensitif.|本地演示未加密。请仅使用示例数据，不要在笔记中输入敏感信息。
+Save to journal|Simpan ke jurnal|保存到日志
+Missing distances are estimated from airport coordinates.|Jarak yang tiada dianggarkan daripada koordinat lapangan terbang.|未填写的距离根据机场坐标估算。
+Virtual routes only. Excluded from personal totals.|Laluan maya sahaja. Tidak termasuk dalam jumlah peribadi.|仅虚拟路线，不计入个人统计。
+Planned flights only. Edit after arrival to mark Personal.|Penerbangan dirancang. Tukar kepada Peribadi selepas tiba.|仅显示计划中的航班。抵达后编辑为个人记录。
+Timeline|Garis masa|时间线
+Calendar|Kalendar|日历
+Export all entries|Eksport semua|导出全部记录
+Journal and JSON exports are unencrypted. Vault contents stay separate.|Jurnal dan eksport JSON tidak disulitkan. Peti selamat diasingkan.|日志及 JSON 导出未加密。保险箱内容单独保存。
+Search|Cari|搜索
+No entries here yet.|Belum ada catatan.|暂无记录。
+Edit|Edit|编辑
+Delete this entry?|Padam catatan ini?|删除此记录？
+Replay memory|Ulang kenangan|回放记忆
+routes mapped|laluan dipetakan|条路线已标记
+Drag to rotate|Seret untuk putar|拖动旋转
+Local profile|Profil tempatan|本地资料
+Display name|Nama paparan|昵称
+Language|Bahasa|语言
+Light theme|Tema cerah|浅色主题
+Reduce motion|Kurangkan gerakan|减少动态效果
+Show landmark labels|Label mercu tanda|显示地标
+Meters, knots and miles|Meter, knot dan batu|米、节和英里
+Demo notifications|Notifikasi demo|模拟通知
+Settings are saved on this device.|Tetapan disimpan pada peranti ini.|设置保存在此设备上。
+Simulation|Simulasi|模拟说明
+Notifications|Notifikasi|通知
+Close|Tutup|关闭
+Discard unsaved changes? Cancel to keep editing.|Buang perubahan? Pilih Batal untuk terus mengedit.|放弃未保存的修改？选择取消继续编辑。
+Demo · Sample fares and rule-based planning|Demo · Tambang contoh dan perancangan berasaskan peraturan|演示 · 示例票价与规则生成的行程
+Where would you like to go?|Ke mana anda ingin pergi?|你想去哪儿？
+Return flights from Kuala Lumpur. Describe your trip in English or choose an example.|Pergi balik dari Kuala Lumpur. Terangkan dalam bahasa Inggeris atau pilih contoh.|吉隆坡出发的往返航班。请用英语描述或选择示例。
+Refine my trip|Perincikan perjalanan|细化行程
+Confirm your preferences|Sahkan pilihan|确认偏好
+Only listed destinations, 1–7 days and 1–6 adults are supported. Change your choices to continue.|Hanya destinasi tersenarai, 1–7 hari dan 1–6 dewasa. Ubah pilihan untuk meneruskan.|仅支持列表中的目的地、1–7 天和 1–6 名成人。请修改选项继续。
+Destination|Destinasi|目的地
+Choose a destination|Pilih destinasi|选择目的地
+Anywhere|Mana-mana|不限
+Departure|Berlepas|出发日期
+Days|Hari|天数
+Day|Hari|天
+Adults|Dewasa|成人
+Budget (RM)|Bajet (RM)|预算 (RM)
+Budget type|Jenis bajet|预算类型
+Total trip|Jumlah perjalanan|总预算
+Per adult|Setiap dewasa|每位成人
+Compare sample fares|Bandingkan tambang contoh|对比示例票价
+Planning allowance|Kuota perancangan|规划额度
+One free itinerary on this browser. Additional generations require payment.|Satu jadual percuma pada pelayar ini. Penjanaan seterusnya berbayar.|此浏览器可免费生成一次行程，之后需付费。
+Search and manual editing stay free. One saved itinerary on this device.|Carian dan suntingan manual percuma. Satu jadual disimpan pada peranti ini.|搜索和手动编辑免费。本设备可保存一份行程。
+Plan manually|Rancang sendiri|手动规划
+Fixed sample prices for all dates|Harga contoh tetap untuk semua tarikh|所有日期均为固定示例价
+No matching fares. Adjust the budget or destination.|Tiada padanan. Ubah bajet atau destinasi.|暂无符合条件的票价。请调整预算或目的地。
+total|jumlah|合计
+Create free itinerary|Jana jadual percuma|免费生成行程
+Plan with credits|Guna kredit|使用额度
+Free plan used|Kuota percuma telah digunakan|免费额度已使用
+Another generated plan requires a paid credit. Payments are disabled in this demo. No charge was made.|Jadual tambahan memerlukan kredit. Bayaran dinyahaktifkan dalam demo. Tiada caj.|再次生成需要付费。演示版不支持付款，未收取费用。
+Itinerary|Jadual perjalanan|行程
+My itinerary|Jadual saya|我的行程
+Day-by-day itinerary|Jadual harian|每日安排
+Save changes|Simpan perubahan|保存修改
+Changes saved locally|Disimpan pada peranti|已保存到本地
+sample fare|contoh tambang|示例票价
+Delete plan|Padam jadual|删除计划
+Find another trip|Cari perjalanan lain|查找其他行程
+Change preferences|Ubah pilihan|更改偏好
+Back|Kembali|返回
+Offline games|Permainan luar talian|离线游戏
+All games|Semua|全部
+Solo|Solo|单人
+Pass & play|Bergilir|同屏轮流
+Play together|Main bersama|一起玩
+Local network|Rangkaian tempatan|局域网
+Two devices, one private room. Connect over permitted local Wi-Fi without internet.|Dua peranti, satu bilik peribadi. Gunakan Wi-Fi tempatan yang dibenarkan tanpa internet.|两台设备，一个私人房间。连接获准使用的同一局域网，无需互联网。
+Solo and Pass & play work on one device after download. Follow cabin crew instructions.|Main solo atau bergilir selepas muat turun. Ikut arahan kru kabin.|下载后可在一台设备上单人或轮流玩。请遵守机组人员指示。
+Gomoku|Gomoku|五子棋
+Memory Match|Padanan Memori|记忆配对
+Airport Challenge|Cabaran Lapangan Terbang|机场挑战
+Where on Earth?|Di Mana?|猜地标
+Skyline|Skyline|天际配对
+Big Two|Big Two|大老二
+Player|Pemain|玩家
+You|Anda|你
+Bot|Bot|电脑
+Your turn|Giliran anda|请落子
+Waiting|Menunggu|等待中
+Draw|Seri|平局
+Winner|Pemenang|获胜
+moves|langkah|步
+Make five in a row. Any direction counts.|Susun lima sebaris dalam mana-mana arah.|横、竖或斜连成五子即可获胜。
+Match each airport code to its city. Eight questions, one point each.|Padankan kod lapangan terbang dengan bandar. Lapan soalan, satu mata setiap soalan.|根据机场代码选择对应城市，共八题，每题一分。
+Match two symbols. A match earns another turn.|Padankan dua simbol. Jika betul, teruskan giliran.|翻开两张相同的图案。配对成功可再玩一次。
+Find the city or island from its landmark. Eight rounds.|Teka bandar atau pulau mengikut mercu tanda. Lapan pusingan.|根据地标猜出对应的城市或岛屿，共八轮。
+Match the number or symbol. Draw one and pass if stuck. Empty your hand first.|Padankan nombor atau simbol. Ambil satu jika tiada padanan. Habiskan kad dahulu.|打出数字或图案相同的牌。无牌可出就摸一张并让给下家，最先出完获胜。
+Start with 3♦. Beat the last single, pair, triple or five-card hand with the same size, or pass. Three passes clear the table. 3 is low, 2 high. ♦ ♣ ♥ ♠. Five-card order: straight, flush, full house, quads, straight flush. No wrap. Flush ties use the highest card.|Mula dengan 3♦. Lawan satu, dua, tiga atau lima kad dengan bilangan sama atau langkau. Tiga langkah langkau membuka pusingan baru. 3 paling rendah, 2 tertinggi. ♦ ♣ ♥ ♠. Lima kad mengikut turutan straight, flush, full house, empat sejenis, straight flush. Tiada putaran. Flush ikut kad tertinggi.|从方块3开始，打出更大的单张、对子、三张或五张牌，或选择跳过。连过三家重新领出。3最小，2最大。花色从小到大为♦ ♣ ♥ ♠。五张从小到大为顺子、同花、葫芦、四条、同花顺。顺子不循环，同花比最大单牌。
+Pass to|Serahkan kepada|请交给
+Keep your hand private.|Rahsiakan kad anda.|请遮挡手牌。
+Reveal hand|Lihat kad|查看手牌
+Lead a new trick|Mulakan giliran|新一轮领出
+Lead with 3♦|Mula dengan 3♦|请打出含方块3的牌
+Play cards|Main kad|出牌
+Pass|Langkau|跳过
+Draw a card|Ambil kad|摸一张
+Games|Permainan|游戏
+Card|Kad|卡片
+Continue|Teruskan|继续
+Game over|Tamat|本局结束
+Score|Skor|得分
+Play again|Main lagi|再来一局
+Replace saved round?|Gantikan pusingan tersimpan?|替换已保存的对局？
+End this card game? Hands are never saved.|Tamatkan permainan? Kad tidak disimpan.|结束牌局？手牌不会保存。
+Private hands stay in memory. Leaving ends the round.|Kad hanya dalam memori. Keluar menamatkan permainan.|手牌仅保留在当前页面，离开将结束本局。
+Toggle flight details|Tukar paparan penerbangan|显示或隐藏航班信息
+Resume|Sambung|继续游戏
+Private room|Bilik peribadi|私人房间
+Create room|Cipta bilik|创建房间
+Join room|Sertai bilik|加入房间
+Leave room|Keluar|离开房间
+End the connection for both players?|Tamatkan sambungan kedua-dua pemain?|结束双方的连接？
+Use the same permitted local Wi-Fi. No internet required. Only exchange codes with your companion. Pair within three minutes.|Gunakan Wi-Fi tempatan yang sama dan dibenarkan. Internet tidak diperlukan. Kongsi kod dengan teman sahaja dalam tiga minit.|请在获准使用的同一局域网内配对，无需互联网。只与同行者交换配对码，三分钟内有效。
+Read the host invite|Baca jemputan hos|读取房主邀请
+Show invite to guest|Tunjukkan jemputan|向同行者出示邀请
+Show reply to host|Tunjukkan balasan kepada hos|向房主出示回复
+Read the guest reply|Baca balasan|读取同行者回复
+Read QR photo|Baca foto QR|读取二维码照片
+Pairing text|Teks pasangan|配对文本
+Confirm pairing|Sahkan|确认配对
+Connection unavailable or expired. Check the local network and pairing codes. Some networks isolate devices.|Sambungan gagal atau tamat. Semak rangkaian dan kod. Sesetengah rangkaian mengasingkan peranti.|连接不可用或已过期。请检查局域网和配对码。部分网络会隔离设备。
+Try a clearer QR photo or paste the code.|Cuba foto yang jelas atau tampal kod.|请换一张清晰的二维码照片或粘贴配对码。
+Connecting…|Menyambung…|正在连接…
+Back to games|Kembali ke permainan|返回游戏
+Host|Hos|房主
+Guest|Tetamu|同行者
+Connected|Disambungkan|已连接
+Waiting for host|Menunggu hos|等待房主
+Waiting for host approval. Keep this page open.|Menunggu hos. Biarkan halaman terbuka.|等待房主确认，请保持此页面开启。
+Host plays first. Connect five stones to win.|Hos dahulu. Sambungkan lima untuk menang.|房主先手，五子连线获胜。
+Start game|Mula|开始游戏
+Share demo view|Kongsi paparan demo|分享模拟视角
+Sent camera mode and time only.|Hanya mod kamera dan masa dihantar.|仅发送镜头模式和模拟时间。
+Open shared view|Buka paparan|查看分享视角
+Copy|Salin|复制
+Copied|Disalin|已复制`
+    .split("\n")
+    .map((row) => {
+      const [en, ms, zh] = row.split("|");
+      return [en, { ms, zh }];
+    }),
+);
+export const translate = (lang, k) => dict.get(k)?.[lang] ?? k;
