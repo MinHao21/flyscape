@@ -153,27 +153,24 @@ node play-check.mjs
 
 These scripts exercise encrypted journal migration and recovery, date-based autofill, simulated flight alerts, the offline Atlas with synthetic HD responses, desktop and mobile layouts, flight replay, the planner, offline mode, the travel vault and local games. Set `CHROME_PATH` to use an existing Chromium install. Output screenshots go to `/tmp`. Set `FLYSCAPE_BASE_PATH=/flyscape/` when building and starting the preview to test a project subpath, and set `FLYSCAPE_TEST_URL=http://localhost:3000/flyscape/` when running the checks.
 
-## Continuous integration and deployment
+## Team development
 
-The [Verify and deploy workflow](.github/workflows/ci.yml) runs the production build, browser checks and CodeQL security analysis on pull requests to `main` and on pushes to `main`. A successful build, test run and CodeQL run on `main` deploy the tested build to GitHub Pages. CodeQL findings appear in GitHub's Security tab. A successful scan run only confirms that the analysis completed.
+Start with [project memory](PROJECT_MEMORY.md), [working agreements](AGENTS.md) and the [design notes](design.md). Clone the team repository for collaborative changes. Check `git remote -v`, branch from the latest `main`, and open a pull request with the behavior change, checks and known limitations. For public interface changes, include callers and compatibility notes. Review one feature at a time. No model credentials are required.
 
-GitHub Pages must use **GitHub Actions** as its source under **Settings → Pages**. The workflow builds for the repository subpath and publishes the standalone concept under `/concept/` within that site. A failed run is visible in the Actions tab. After fixing the cause, push to `main` or run **Verify and deploy** manually on `main`.
+[CLAUDE.md](CLAUDE.md) imports both shared instruction files into Claude Code. Start `claude` in the repository root and check **Memory files** under `/context all` or inspect `/memory`. See [Claude Code project instructions](https://code.claude.com/docs/en/memory#agents-md) if project files are disabled. A useful first question is “Which flight data is observed, which is simulated, and which tests apply to a journal change?” Personal chat history and local auto memory stay outside the repository.
 
-The [Codex PR review workflow](.github/workflows/codex-review.yml) independently reviews ready-for-review PRs whose branch is in this repository. Add an Actions secret named `OPENAI_API_KEY` to enable it. Set the optional repository variable `CODEX_REVIEW_MODEL` to select a model available to that key. Findings are available as the `codex-review` artifact on the Actions run. Forks still get the build, browser checks and CodeQL, and receive no Codex credentials. The Codex review does not apply patches or decide whether to deploy.
+## Continuous integration and delivery
 
-## Code review
+[Verify and deploy](.github/workflows/ci.yml) builds with Node 24 and runs all five checks above for pull requests targeting `main`, pushes to `main` and manual runs. Pull requests only run checks. New pushes cancel older runs for the same branch or PR.
 
-See [AGENTS.md](AGENTS.md) for review scope, priorities and triage. In Codex CLI or desktop, use `/review` and choose the uncommitted changes, a specific commit or the PR base branch. From a terminal, use one command for the scope you are reviewing.
+| Target | What happens after checks pass on main |
+| --- | --- |
+| Private team repository | Actions uploads the tested `dist/` as `flyscape-team-<commit>` for three days. Repository readers can download it. No Pages deployment or scheduled archive processing. |
+| Public `MinHao21/flyscape` | CodeQL also runs. A successful workflow publishes the site and B2 concept to GitHub Pages. The daily archive job runs here. Check Security for individual findings. |
 
-```sh
-codex review --uncommitted -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'
-codex review --commit HEAD -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'
-codex review --base origin/main -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'
-```
+For a private build, open **Actions → Verify and deploy**, choose a successful main run, and download the team artifact. Extract it, then run `python3 -m http.server 3000 --bind 127.0.0.1` from the folder containing `index.html`. Visit <http://127.0.0.1:3000/>. Use the manual workflow on main to regenerate an expired artifact. Standard private Actions minutes and storage count against the account allowance.
 
-Replace `HEAD` with the commit SHA if reviewing an earlier change. Fetch the PR base branch before comparing if the local ref is stale. Use a separate review session. To select a dedicated reviewer, set `review_model` in your Codex configuration or pass `-c 'review_model="MODEL_ID"'` with a model available to your account. To increase reasoning for one run, add `-c 'model_reasoning_effort="high"'`.
-
-When Codex Code Review is connected to the repository, request a pass on a scoped draft PR with `@codex review`. For automation with separate Codex credentials, run `codex exec review --base origin/main --json -c 'sandbox_mode="read-only"' -c 'approval_policy="never"'` and store the JSONL as a review artifact. Command completion alone does not mean the review found no issues. Review the findings before starting a separate repair task.
+The repositories have independent histories after a change lands. Releasing selected work publicly requires owner approval and a separate public change. Check the diff, assets and license terms first. Keep GitHub Pages set to **GitHub Actions** in the public repository. Only the public deploy job gets Pages write and OIDC permissions.
 
 ## Roadmap
 

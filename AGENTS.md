@@ -1,8 +1,14 @@
-# Flyscape review workflow
+# Flyscape team instructions
+
+Read [PROJECT_MEMORY.md](PROJECT_MEMORY.md) for the current project state, decisions and known limitations. Check the source before relying on a snapshot. Update the shared memory in the same change when a decision, data contract, deployment path or milestone changes. Keep private notes, personal data and credentials out of these files.
+
+- Use a feature branch and a pull request to `main` for team work. Check the target repository before pushing. Keep private changes in the team repository unless the owner approves a public release.
+- Keep user-visible text in English, Bahasa Malaysia and Simplified Chinese via `languages.js`. Preserve mobile layouts and the offline path.
+- Use synthetic inputs for tests and screenshots. Keep secrets out of browser bundles, public assets, logs, fixtures and CI artifacts. Confirm cost, rights and privacy implications before adding external services.
+- No AI reviewer, paid model or API key is required. Use the build, browser checks and scoped human review below.
 
 ## Scope the change
 
-- After implementing one feature, stop editing and run an independent, read-only Codex review before proposing fixes. In an interactive Codex session, use `/review`. In a separate terminal session, use the review commands in the README.
 - Start with `git diff --stat` and summarize the affected behavior before giving findings. For uncommitted changes, also inspect `git diff --cached --stat` and `git status --short` for staged and untracked files. For a commit, use `git show --stat <sha>`. For a branch, use `git diff --stat <base>...HEAD`.
 - Match the review target to one feature or a small related set of changes. Inspect adjacent code only as needed to verify behavior or identify callers. Keep unrelated files and formatting outside the patch.
 
