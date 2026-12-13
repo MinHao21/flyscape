@@ -16,6 +16,10 @@ Flyscape explores how a traveler can follow a flight, switch camera perspectives
 | Trip planning | Follow-up questions, sample fare comparisons and an editable itinerary |
 | Cabin play | Solo and pass-and-play games, plus an experimental same-network Gomoku room |
 
+## Journal flight lookup
+
+In **Journal → New entry**, enter a flight number and the local departure date. The bundled demo schedule offers MH88, MH89, MH601, MH606, SQ107 and the two legs of FS10. JL7092 illustrates codesharing. MH601 uses a fictional weekend aircraft rotation. Select a segment for FS10. Verify or correct the airline, airports and aircraft type before saving. Future dates default to Upcoming. Unknown numbers allow manual entry. Saved records can include optional `carrier`, `aircraft` and `source` fields. Existing entries still open. The API adds `aircraft` to each match and can return multiple matches. Neither matching nor aircraft assignment is live.
+
 ## Flight status and alerts
 
 Open **Home → Flight status** or [#Status](https://minhao21.github.io/flyscape/#Status). All flights, aircraft assignments, times, events and units are fictional. Pick a departure date and sample number. Choose a scenario and follow the flight. Advance through a delay, gate change, departure and landing, or try recovery, diversion or cancellation. Auto runs every eight seconds on this page only. The bell opens the message history. Unfollowing removes the flight and its messages.

@@ -1,0 +1,64 @@
+.entry-fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.entry-fields input {
+  min-width: 0;
+  width: 100%;
+}
+.entry-detected {
+  background: linear-gradient(110deg, var(--chip), var(--surface));
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 15px 16px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.entry-detected strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+}
+.entry-detected svg {
+  transform: rotate(45deg);
+  color: var(--pop);
+}
+.entry-detected small {
+  color: var(--pop);
+  font-weight: 750;
+}
+.entry-detected p {
+  margin: 6px 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+.entry-detected button {
+  padding: 6px 0;
+}
+@media (max-width: 430px) {
+  .entry-fields input {
+    padding: 8px;
+    font-size: 14px;
+  }
+  .entry-detected {
+    padding: 12px;
+  }
+  .entry-detected strong {
+    font-size: 19px;
+  }
+  .entry-fields {
+    column-gap: 8px;
+  }
+}
+.entry-save {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 14px;
+  background: var(--surface);
+}
+.entry-save .cta {
+  margin-top: 0;
+}
+dialog form:has(.entry-save) :is(input, textarea, select) {
+  scroll-margin-block: 80px;
+}

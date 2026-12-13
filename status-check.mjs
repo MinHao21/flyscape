@@ -118,6 +118,32 @@ try {
   await click("Unfollow");
   await click("Notifications");
   assert.equal(await page.locator(".fs-inbox span").count(), 0);
+  await click("Close");
+  await click("Journal");
+  await click("New entry");
+  const field = (name) => page.locator('dialog [name="' + name + '"]');
+  await field("code").fill("mh 88");
+  await field("date").fill("2096-02-29");
+  assert.equal(await field("from").inputValue(), "KUL");
+  assert.equal(await field("to").inputValue(), "NRT");
+  assert.equal(await field("aircraft").inputValue(), "Airbus A350-900");
+  await click("Save to journal");
+  await page.locator(".log").filter({ hasText: "Airbus A350-900" }).waitFor();
+  await click("New entry");
+  await field("code").fill("MH601");
+  await field("date").fill("2026-12-13");
+  assert.equal(await field("aircraft").inputValue(), "Boeing 737 MAX 8");
+  await field("date").fill("2026-12-14");
+  assert.equal(await field("aircraft").inputValue(), "Boeing 737-800");
+  await field("code").fill("FS10");
+  await page.getByLabel("Choose a flight segment").selectOption({ index: 2 });
+  assert.equal(await field("from").inputValue(), "SIN");
+  await field("code").fill("XX999");
+  assert.equal(await field("from").inputValue(), "");
+  assert.equal(await field("aircraft").inputValue(), "");
+  console.log(
+    "Date-aware journal autofill, upcoming category and segment selection passed",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Offline status, follow, update history, notification inbox and unsubscribe passed",

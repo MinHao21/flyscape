@@ -282,6 +282,12 @@ export default function Status({ model, t, navigate, notesOn, alerts, flash }) {
         setError("No sample flight found. Try a route below.");
         return;
       }
+      if (matches.length > 1) {
+        setCode(sample || code);
+        setOrigin("");
+        setError("Multiple segments. Select the departure airport.");
+        return;
+      }
       open(matches[0]);
     } catch (err) {
       if (pending.current === controller)
@@ -432,11 +438,15 @@ export default function Status({ model, t, navigate, notesOn, alerts, flash }) {
       </form>
       <div className="fs-samples">
         <small>{t("Sample flights")}</small>
-        {flights.map((a) => (
-          <button key={a.number} onClick={() => search(null, a.number)}>
-            {a.number}
-          </button>
-        ))}
+        {flights
+          .filter(
+            (f, i) => flights.findIndex((a) => f.number === a.number) === i,
+          )
+          .map((a) => (
+            <button key={a.number} onClick={() => search(null, a.number)}>
+              {a.number}
+            </button>
+          ))}
       </div>
       {(error || searchError) && <p role="alert">{t(searchError || error)}</p>}
       <div className="fs-grid">
@@ -445,7 +455,9 @@ export default function Status({ model, t, navigate, notesOn, alerts, flash }) {
             <div className="fs-top">
               <div>
                 <strong>{f.number}</strong>
-                <span>{f.carrier}</span>
+                <span>
+                  {f.carrier} · {f.aircraft}
+                </span>
               </div>
               <b
                 className={

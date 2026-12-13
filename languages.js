@@ -1,6 +1,18 @@
 const dict = new Map(
   `Home|Utama|首页
 Explore|Terokai|探索
+Aircraft type|Jenis pesawat|机型
+Airline|Syarikat penerbangan|航空公司
+Optional|Pilihan|选填
+Choose a flight segment|Pilih segmen penerbangan|选择航段
+Select a route|Pilih laluan|请选择航线
+Demo match|Padanan demo|示例匹配
+Correct details|Betulkan butiran|手动更正
+Check your saved details.|Semak butiran tersimpan.|请核对已保存的资料。
+No demo match. Enter your route below.|Tiada padanan demo. Masukkan laluan anda.|示例库没有匹配航班，请手动填写航线。
+Enter a flight number and date. Try MH88, MH601 or SQ107.|Masukkan nombor dan tarikh penerbangan. Cuba MH88, MH601 atau SQ107.|填写航班号和日期即可。试试 MH88、MH601 或 SQ107。
+Use demo schedule|Guna jadual demo|使用示例时刻表
+Multiple segments. Select the departure airport.|Beberapa segmen. Pilih lapangan terbang berlepas.|此航班有多个航段，请选择出发机场。
 Flight status|Status penerbangan|航班动态
 Find flight|Cari penerbangan|查询航班
 Follow flight|Ikuti penerbangan|关注航班

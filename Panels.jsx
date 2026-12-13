@@ -1,3 +1,4 @@
+import EntryFlight from "./EntryFlight.jsx";
 import { PlayInvite } from "./Play";
 import React, { useState } from "react";
 export function store(k, init) {
@@ -394,8 +395,9 @@ export function Entry({ t, memory, edit, entries, save, done, dirty }) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     for (const k of ["code", "from", "to", "seat"])
-      data[k] = data[k].trim().toUpperCase();
-    if (!data.code || data.from === data.to)
+      data[k] = (data[k] || "").trim().toUpperCase();
+    data.code = data.code.replace(/\s+/g, "");
+    if (!data.code || !/^[A-Z]{3}$/.test(data.from) || !/^[A-Z]{3}$/.test(data.to) || data.from === data.to)
       return set(t("Check flight number and airports."));
     if (!virtual && category === "Personal" && data.date > today())
       return set(t("Choose Upcoming for future dates."));
@@ -434,23 +436,16 @@ export function Entry({ t, memory, edit, entries, save, done, dirty }) {
           )}
         </>
       ) : (
-        <label>
-          {t("Flight type")}
-          <select value={category} onChange={(e) => setType(e.target.value)}>
-            {["Personal", "Upcoming"].map((k) => (
-              <option key={k} value={k}>
-                {t(k)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <EntryFlight {...{ t, edit, category, setType }} />
       )}
       <div className="grid">
         {[
-          ["code", "Flight number", "MH88", 10],
-          ["date", "Date", today()],
-          ["from", "From", "KUL", 3],
-          ["to", "To", "NRT", 3],
+          ...(virtual ? [
+            ["code", "Flight number", "MH88", 10],
+            ["date", "Date", today()],
+            ["from", "From", "KUL", 3],
+            ["to", "To", "NRT", 3],
+          ] : []),
           ["seat", "Seat", memory?.seat || "", 5],
           ["cost", "Expense (RM)", ""],
           ...(virtual ? [] : [["distance", "Distance (km)", ""]]),
@@ -495,8 +490,10 @@ export function Entry({ t, memory, edit, entries, save, done, dirty }) {
           "Unencrypted local demo. Use sample data only. Keep sensitive details out of notes.",
         )}
       </p>
-      {error && <p role="alert">{error}</p>}
-      <button className="cta">{t("Save to journal")}</button>
+      <div className="entry-save">
+        {error && <p role="alert">{error}</p>}
+        <button className="cta">{t("Save to journal")}</button>
+      </div>
     </form>
   );
 }
@@ -587,6 +584,9 @@ function Records({ list, t }) {
             </h3>
             <small>
               {[
+                a.source === "demo" && t("Demo match"),
+                a.carrier,
+                a.aircraft,
                 a.seat && t("Seat") + " " + a.seat,
                 a.cost && "RM " + a.cost,
                 a.memory
@@ -650,7 +650,7 @@ export function Journal({
   const group = entries.filter((a) => kind(a) === filter);
   const list = group
     .filter((a) =>
-      [a.from, a.to, a.code, a.text, a.date]
+      [a.from, a.to, a.code, a.text, a.date, a.carrier, a.aircraft]
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase()),

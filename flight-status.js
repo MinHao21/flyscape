@@ -8,6 +8,7 @@ export const flights = [
   {
     number: "MH88",
     carrier: "Malaysia Airlines",
+    aircraft: "Airbus A350-900",
     from: "KUL",
     to: "NRT",
     time: "09:50",
@@ -20,6 +21,7 @@ export const flights = [
   {
     number: "MH89",
     carrier: "Malaysia Airlines",
+    aircraft: "Airbus A350-900",
     from: "NRT",
     to: "KUL",
     time: "22:30",
@@ -32,6 +34,7 @@ export const flights = [
   {
     number: "SQ107",
     carrier: "Singapore Airlines",
+    aircraft: "Boeing 787-10",
     from: "KUL",
     to: "SIN",
     time: "11:05",
@@ -44,6 +47,7 @@ export const flights = [
   {
     number: "MH606",
     carrier: "Malaysia Airlines",
+    aircraft: "Boeing 737-800",
     from: "SIN",
     to: "KUL",
     time: "13:40",
@@ -51,6 +55,45 @@ export const flights = [
     terminal: "2",
     gate: "F31",
     nextGate: "F36",
+    aliases: [],
+  },
+  {
+    number: "MH601",
+    carrier: "Malaysia Airlines",
+    aircraft: "Boeing 737-800",
+    from: "KUL",
+    to: "SIN",
+    time: "08:10",
+    minutes: 65,
+    terminal: "1",
+    gate: "G6",
+    nextGate: "G10",
+    aliases: [],
+  },
+  {
+    number: "FS10",
+    carrier: "Flyscape Demo",
+    aircraft: "Airbus A320neo",
+    from: "KUL",
+    to: "SIN",
+    time: "07:00",
+    minutes: 65,
+    terminal: "1",
+    gate: "C1",
+    nextGate: "C5",
+    aliases: [],
+  },
+  {
+    number: "FS10",
+    carrier: "Flyscape Demo",
+    aircraft: "Airbus A350-900",
+    from: "SIN",
+    to: "NRT",
+    time: "10:15",
+    minutes: 405,
+    terminal: "3",
+    gate: "A2",
+    nextGate: "A6",
     aliases: [],
   },
 ];
@@ -97,6 +140,11 @@ export function lookup(input) {
     )
     .map((f) => ({
       ...f,
+      // A rotating assignment lets the offline demo exercise date changes.
+      aircraft:
+        f.number === "MH601" && [0, 6].includes(new Date(date).getUTCDay())
+          ? "Boeing 737 MAX 8"
+          : f.aircraft,
       date,
       id: [date, f.number, f.from, f.to, f.time].join("/"),
     }));
