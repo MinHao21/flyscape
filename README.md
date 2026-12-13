@@ -165,7 +165,7 @@ Start with [project memory](PROJECT_MEMORY.md), [working agreements](AGENTS.md) 
 
 | Target | What happens after checks pass on main |
 | --- | --- |
-| Private team repository | Actions uploads the tested `dist/` as `flyscape-team-<commit>` for three days. Repository readers can download it. No Pages deployment or scheduled archive processing. |
+| Private team repository | Actions uploads the tested `dist/` as `flyscape-team-<commit>` for three days. The runner downloads it, verifies its digest and compares all files with the tested build. Repository readers can download it. No Pages deployment or scheduled archive processing. |
 | Public `MinHao21/flyscape` | CodeQL also runs. A successful workflow publishes the site and B2 concept to GitHub Pages. The daily archive job runs here. Check Security for individual findings. |
 
 For a private build, open **Actions → Verify and deploy**, choose a successful main run, and download the team artifact. Extract it, then run `python3 -m http.server 3000 --bind 127.0.0.1` from the folder containing `index.html`. Visit <http://127.0.0.1:3000/>. Use the manual workflow on main to regenerate an expired artifact. Standard private Actions minutes and storage count against the account allowance.
