@@ -274,6 +274,11 @@ export function Home({
           <Stats list={personal} t={t} compact />
         </div>
       </div>
+      <button className="fs-launch" onClick={() => navigate("Status")}>
+        <Clock3 size={21} /> {t("Flight status")} · {t("Demo")}
+        <small>KUL → NRT　 /　 KUL → SIN</small>
+        <ChevronRight size={18} />
+      </button>
       {(upcoming || plan) && (
         <button
           className="row next"

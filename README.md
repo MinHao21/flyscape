@@ -16,6 +16,14 @@ Flyscape explores how a traveler can follow a flight, switch camera perspectives
 | Trip planning | Follow-up questions, sample fare comparisons and an editable itinerary |
 | Cabin play | Solo and pass-and-play games, plus an experimental same-network Gomoku room |
 
+## Flight status and alerts
+
+Open **Home → Flight status** or [#Status](https://minhao21.github.io/flyscape/#Status). All flights, aircraft assignments, times, events and units are fictional. Pick a departure date and sample number. Choose a scenario and follow the flight. Advance through a delay, gate change, departure and landing, or try recovery, diversion or cancellation. Auto runs every eight seconds on this page only. The bell opens the message history. Unfollowing removes the flight and its messages.
+
+The device stores up to 20 demo flight identifiers (including dates), progress, alert preferences, the last 60 alerts and a simulated monthly counter in plaintext under `fly.status.demo.v1`. Following counts two simulated units and each update one. There is no invoice, actual quota enforcement or connection to an airline. No PNR, location or account is needed. Device alerts are opt-in for the session and display only a generic update. On iOS 16.4+ install the web app on the Home Screen first. There is no background push service or delivery guarantee.
+
+The default Pages build resolves samples offline in flight-status.js. To test the optional read-only API, run `npm run status:api` and `VITE_STATUS_API=1 npm run dev` in separate terminals. The development proxy forwards same-origin POST requests to a loopback server. The Fetch handler in status-api.js accepts up to 512 bytes of JSON at `/api/v1/status` with `code`, `date` (departure local YYYY-MM-DD) and optional `origin`. It returns `{source:"demo", matches:[...]}`. The client validates flight identities against the offline catalogue. There are no outbound provider requests or server-side subscriptions. Use a separate, licensed adapter with verified delivery, account authorization and server-side quotas before offering live service.
+
 ## Footprints
 
 Open **Journal → Footprints**. Scrub the dashed KUL–TPE–NRT estimate, or choose **Explore Tokyo** for a separate sample ground track. The transfer is excluded from the example visit count. Select a stop to jump there. Zoom in to pan and use Fit route to restore the full view. Playback advances by distance. These examples do not change journal totals.
@@ -124,6 +132,7 @@ Install Playwright Chromium with `npx playwright install chromium` and start the
 ```sh
 npm test
 node verify.mjs
+node status-check.mjs
 node play-check.mjs
 ```
 

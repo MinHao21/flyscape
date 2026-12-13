@@ -4,6 +4,7 @@
   "description": "A flight visualization and travel journal web prototype.",
   "main": "index.js",
   "scripts": {
+    "status:api": "node status-server.mjs",
     "test": "node check.mjs",
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build && node offline.mjs",

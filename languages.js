@@ -1,6 +1,56 @@
 const dict = new Map(
   `Home|Utama|首页
 Explore|Terokai|探索
+Flight status|Status penerbangan|航班动态
+Find flight|Cari penerbangan|查询航班
+Follow flight|Ikuti penerbangan|关注航班
+Following flight|Penerbangan diikuti|已关注航班
+Flight removed|Penerbangan dialih keluar|已移除航班
+Flight timeline|Garis masa penerbangan|航班时间线
+Departure date|Tarikh berlepas|出发日期
+Any airport|Semua lapangan terbang|全部机场
+Sample flights|Contoh penerbangan|示例航班
+Flight update available|Kemas kini penerbangan tersedia|航班有更新
+Clear notifications|Kosongkan notifikasi|清空通知
+Demo · This device only|Demo · Peranti ini sahaja|模拟数据 · 仅本机
+Follow a flight to see changes here.|Ikuti penerbangan untuk melihat perubahan di sini.|关注航班后，在这里查看动态。
+Notifications are off.|Notifikasi dimatikan.|通知已关闭。
+My flights|Penerbangan saya|我的航班
+Unfollow|Berhenti ikuti|取消关注
+Gate|Pintu|登机口
+Terminal|Terminal|航站楼
+Scheduled|Dijadualkan|计划
+Actual|Sebenar|实际
+Tokyo Narita|Tokyo Narita|东京成田
+On time|Tepat masa|准点
+Delay|Lewat|延误
+Departed|Berlepas|已起飞
+Landed|Mendarat|已落地
+Gate change|Pertukaran pintu|登机口变更
+Diverted|Dialihkan|已备降
+Cancelled|Dibatalkan|已取消
+Back on time|Kembali tepat masa|恢复准点
+Delayed flight|Penerbangan lewat|航班延误
+Delay recovered|Kembali tepat masa|延误后恢复
+Diversion|Pengalihan|航班备降
+Cancellation|Pembatalan|航班取消
+Restart demo|Ulang demo|重新模拟
+Auto · 8s|Auto · 8s|自动 · 8 秒
+Pause demo|Jeda demo|暂停模拟
+Next update|Kemas kini seterusnya|下一条动态
+In-app alerts|Amaran dalam aplikasi|应用内提醒
+Alert types|Jenis amaran|提醒类型
+Enable device alerts|Aktifkan amaran peranti|开启设备提醒
+Disable device alerts|Matikan amaran peranti|关闭设备提醒
+This session only. On iPhone, add to Home Screen first.|Sesi ini sahaja. Di iPhone, tambah ke Skrin Utama dahulu.|仅在本次会话生效。iPhone 请先添加到主屏幕。
+Simulated units this month|Unit simulasi bulan ini|本月模拟用量
+Simulated times and alerts. Auto updates run on this page only.|Masa dan amaran simulasi. Kemas kini automatik hanya pada halaman ini.|时间和提醒均为模拟，仅在此页面自动播放。
+Check flight number and date.|Semak nombor dan tarikh penerbangan.|请核对航班号和日期。
+No sample flight found. Try a route below.|Tiada contoh sepadan. Cuba laluan di bawah.|未找到示例航班，请试试下方航线。
+Search unavailable. Try again.|Carian gagal. Cuba lagi.|查询暂不可用，请重试。
+Device alerts unavailable. In-app alerts still work.|Amaran peranti tidak tersedia. Amaran aplikasi masih aktif.|设备提醒不可用，应用内提醒仍可用。
+Another tab changed your flights. Try again.|Tab lain menukar penerbangan. Cuba lagi.|另一标签页已更改航班，请重试。
+Limit reached. Remove a flight first.|Had dicapai. Alih keluar penerbangan dahulu.|已达上限，请先移除一个航班。
 3D Atlas|Atlas 3D|3D 图集
 Explore Tokyo in 3D and fly over mountain ranges|Terokai Tokyo dalam 3D dan terbang di atas pergunungan|俯瞰东京街区，飞越世界山脉
 Haneda|Haneda|羽田机场

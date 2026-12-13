@@ -1,3 +1,4 @@
+import Status, { Inbox, useBoard } from "./Status.jsx";
 import Atlas from "./Atlas.jsx";
 import Footprints from "./Footprints.jsx";
 import PlayHub from "./Play";
@@ -42,7 +43,6 @@ import {
   SlidersHorizontal,
   Eye,
   Scan,
-  Settings2,
   Check,
 } from "lucide-react";
 import { createTerrain, loadRelief, flightAt } from "./terrain";
@@ -76,7 +76,7 @@ const nav = [
 ];
 function route() {
   return (
-    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints", "Atlas"].find(
+    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints", "Atlas", "Status"].find(
       (n) => location.hash === "#" + n.split(" ")[0],
     ) || "Home"
   );
@@ -132,6 +132,7 @@ function sound() {
 }
 function App() {
   const peer = usePeer();
+  const model = useBoard();
   const [page, setPage] = use(route),
     [name, rename] = store("name", "JD"),
     [light, theme] = store("light", false),
@@ -163,13 +164,13 @@ function App() {
     [audio, soundOn] = use(null),
     [pin, setPin] = store("pin", true),
     [imperial, units] = store("units", false),
-    [read, mark] = use(false),
     [mini, collapse] = use(innerWidth < 371),
     [entries, save] = store("journal", []),
     [memory, setMemory] = use(null),
     [planSeed, seed] = use(""),
     [alert, notify] = use(""),
     [notesOn, alerts] = store("notices", true);
+  useEffect(() => { if (!notesOn) model.permit(false); }, [notesOn]);
   const p = elapsed / duration,
     left = duration - elapsed,
     end = left === 0;
@@ -389,7 +390,6 @@ function App() {
   }, [panel, lang]);
   useEffect(() => {
     if (end && notesOn) {
-      mark(false);
       flash("MH88 has arrived at Tokyo Narita · Demo");
     }
   }, [end]);
@@ -456,12 +456,12 @@ function App() {
             <span>{t("AI Planner")}</span>
           </button>
           <Btn
-            cls={"bell" + (!read && notesOn ? " dot" : "")}
+            cls={"bell" + (model.board.messages.some(m => !m.read) && notesOn ? " dot" : "")}
             icon={Bell}
             label={t("Notifications")}
             run={() => {
               show("Notifications");
-              mark(true);
+              model.read();
             }}
           />
           <button
@@ -514,6 +514,9 @@ function App() {
                   alerts,
                 }}
               />
+            )}
+            {page === "Status" && (
+              <Status {...{ model, t, navigate, notesOn, alerts, flash }} />
             )}
             {page === "Atlas" && <Atlas {...{ t, navigate }} />}
             {page === "Explore" && <Explore {...common} />}
@@ -942,28 +945,7 @@ function App() {
               </>
             )}
             {panel === "Notifications" && (
-              <>
-                <p>Demo updates · This device only</p>
-                {notesOn ? (
-                  <>
-                    {end && <h3>MH88 arrived at Narita</h3>}
-                    <h3>MH88 · On schedule</h3>
-                    <p>Estimated arrival at Tokyo Narita is 17:25 JST.</p>
-                    <button className="row" onClick={() => show("Mount Fuji")}>
-                      <MountainSnow />
-                      Scenic highlight · Mount Fuji
-                      <ChevronRight />
-                    </button>
-                  </>
-                ) : (
-                  <p>Notifications are off.</p>
-                )}
-                <button className="row" onClick={() => navigate("Profile")}>
-                  <Settings2 />
-                  Preferences
-                  <ChevronRight />
-                </button>
-              </>
+              <Inbox {...{ model, t, navigate, notesOn }} />
             )}
             {panel === "Travel vault" && <Vault close={close} t={t} />}
             {panel === "New entry" && (

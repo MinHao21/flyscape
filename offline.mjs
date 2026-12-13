@@ -37,6 +37,12 @@ self.addEventListener("activate", event => {
   );
 });
 
+self.addEventListener("notificationclick", event => {
+  if (event.notification.data?.screen !== "Status") return;
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(new URL("#Status", scope).href));
+});
+
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   const path = url.pathname === scope.pathname ? entry : url.pathname;
