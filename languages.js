@@ -1,6 +1,35 @@
 const dict = new Map(
   `Home|Utama|首页
 Explore|Terokai|探索
+Another tab changed your journal. Reopen this entry.|Tab lain mengubah jurnal. Buka semula entri ini.|另一标签页已修改日记，请重新打开此记录。
+Journal protection|Perlindungan jurnal|日记保护
+Journal locked|Jurnal dikunci|日记已锁定
+Unlock journal|Buka kunci jurnal|解锁日记
+Lock journal|Kunci jurnal|锁定日记
+Journal passphrase|Frasa laluan jurnal|日记口令
+Journal unavailable. Existing data was not changed.|Jurnal tidak tersedia. Data sedia ada tidak diubah.|日记暂不可用，原有数据未更改。
+Unable to unlock. Check your passphrase.|Gagal membuka. Semak frasa laluan.|解锁失败，请检查口令。
+Encrypted file|Fail disulitkan|加密文件
+Repeat passphrase|Ulang frasa laluan|再次输入口令
+At least 12 characters|Sekurang-kurangnya 12 aksara|至少 12 个字符
+Passphrases do not match.|Frasa laluan tidak sepadan.|两次口令不一致。
+Check the file, passphrase and storage. Existing records were kept.|Semak fail, frasa laluan dan storan. Rekod sedia ada dikekalkan.|请检查文件、口令及可用空间。已保留原有记录。
+Add missing entries and keep existing records?|Tambah entri yang hilang dan kekalkan rekod sedia ada?|补回缺失条目并保留本机记录？
+Use this encrypted file to protect your local journal?|Lindungi jurnal tempatan dengan fail ini?|用此加密文件保护本机日记？
+A secure connection is required.|Sambungan selamat diperlukan.|需要安全连接。
+Journal only. Bookings, watched flights and plans are excluded. Keep your passphrase safe. It cannot be recovered.|Jurnal sahaja. Tempahan, penerbangan diikuti dan pelan tidak disertakan. Simpan frasa laluan. Ia tidak boleh dipulihkan.|仅含日记，不含订位代号、关注航班及行程计划。请妥善保存口令，遗失后无法找回。
+Download encrypted backup|Muat turun sandaran disulitkan|下载加密备份
+1 · Back up|1 · Sandarkan|1 · 备份
+2 · Verify or restore|2 · Sahkan atau pulihkan|2 · 验证或恢复
+Restoring adds missing records only. Matching IDs keep the local version.|Pemulihan menambah rekod yang hilang sahaja. ID sepadan mengekalkan versi tempatan.|只恢复缺失记录。相同编号的记录保留本机版本。
+Download a backup, then open it again to enable encryption. Until then this journal stays unencrypted.|Muat turun dan buka semula sandaran untuk mengaktifkan penyulitan. Sebelum itu jurnal masih tanpa penyulitan.|下载备份后，再选择该文件进行验证，验证完成后才会加密本机日记。
+Choose your backup. A nonempty journal must match it exactly. An empty journal can restore any valid Flyscape encrypted backup.|Pilih sandaran. Jurnal berisi perlu sepadan sepenuhnya. Jurnal kosong boleh memulihkan sandaran Flyscape yang sah.|选择备份。若已有未加密日记，文件须与本机记录完全一致。空日记可直接恢复有效备份。
+Locks after 5 minutes idle or on reload. Save drafts before leaving.|Dikunci selepas 5 minit tidak aktif atau muat semula. Simpan draf sebelum keluar.|闲置 5 分钟或刷新后自动锁定，离开前请先保存草稿。
+Restore missing entries|Pulihkan entri hilang|补回缺失记录
+Verify and encrypt|Sahkan dan sulitkan|验证并加密
+Encrypted journal on this device.|Jurnal disulitkan pada peranti ini.|本机日记已加密。
+This JSON file contains unencrypted journal data. Continue?|Fail JSON ini mengandungi data jurnal tanpa penyulitan. Teruskan?|此 JSON 文件含未加密的日记数据，继续导出？
+Storage unavailable or full. Reopen the journal if another tab changed it.|Storan tidak tersedia atau penuh. Buka semula jurnal jika tab lain menukarnya.|存储不可用或已满。如果其他标签页已修改日记，请重新打开。
 Aircraft type|Jenis pesawat|机型
 Airline|Syarikat penerbangan|航空公司
 Optional|Pilihan|选填

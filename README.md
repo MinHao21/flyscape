@@ -118,11 +118,15 @@ The globe exaggerates relief. The in-flight camera stays at least 450 m above se
 
 ## Storage and trust boundaries
 
-The journal, screenshots, saved itinerary and demo allowance use browser localStorage without encryption. Journal JSON exports also contain plain text. The vault alone uses AES-256-GCM with a random 96-bit IV per save, a random 128-bit salt and PBKDF2-SHA256 with 600,000 iterations. It stores ciphertext on this device. The passphrase is not persisted. There is no recovery. Clear site data to reset everything, including the vault, cached assets and demo allowance. This prototype is unaudited. Do not enter genuine credentials, private travel data or documents.
+**Journal → Journal protection** offers optional local encryption. For an existing plaintext journal, pick a unique passphrase of at least 12 characters, download an encrypted backup, then select that file and re-enter the passphrase. A nonempty plaintext journal must match the decrypted backup exactly. Confirm before the app atomically replaces the plaintext value in `fly.journal`. Keep the backup and passphrase separately. A downloaded file only covers records at the time of export. Make a fresh one after changes.
+
+With protection enabled, use **Lock journal** or reload to lock. Five minutes of inactivity also locks the journal and can discard unsaved drafts. Protected journals have no plaintext export button. To restore on a new browser, open **Journal protection → 2 · Verify or restore** with an empty journal. To add missing records to a protected journal, unlock it first, choose a backup and confirm the number of new records. Matching IDs keep the local version. Imports accept only the encrypted Flyscape journal format (5 MiB and 5,000 entries maximum). Local quotas can be smaller. Storage errors leave the existing journal intact. Old JSON exports and browser backups made before protection remain plaintext.
+
+Journal photos and notes remain plaintext by default until verification. Watched sample flight dates, preferences, saved itinerary and demo allowance are outside journal protection. The separate booking reference vault has no backup. Protected journals and the vault use separate AES-256-GCM keys with a fresh 96-bit IV per save, 128-bit salt and PBKDF2-SHA256 with 600,000 iterations. No passphrase recovery, cloud account or sync is provided. Encryption protects stored records, not data visible to scripts in an unlocked session. Use sample data only. Clearing browser data removes the local records and settings.
 
 ## Modules and limitations
 
-- app.jsx manages the simulation clock, playback, camera state and app controls. Notifications are in-app examples only.
+- app.jsx manages the simulation clock, playback, camera state and app controls. Status.jsx manages demo alerts and per-flight subscriptions.
 - jet.js models the aircraft and approximates sky reflections on physically based materials. weather.js renders a bounded cloud layer with terrain occlusion, approximate self-shadowing and a separate lower-resolution ray marching pass. Scene.jsx renders the jet over fixed scenery or a georeferenced surface from terrain.js. Some features require WebGL2. Without it, static aircraft and window previews replace the 3D model.
 - FlightDeck.jsx draws simulated altitude in feet and the demo heading on a generated cockpit image. Terrain mode replaces the windshield view. The remaining gauges are illustrative. The B2 concept embeds static previews for each side and seating zone.
 - Panels.jsx contains journal, trip planner, settings and discovery views. Vault.jsx handles encrypted references. offline.mjs generates a cache for the production static shell plus sample assets only.
@@ -137,10 +141,11 @@ Install Playwright Chromium with `npx playwright install chromium` and start the
 npm test
 node verify.mjs
 node status-check.mjs
+node journal-check.mjs
 node play-check.mjs
 ```
 
-These scripts exercise the offline Atlas with synthetic HD responses, desktop and mobile layouts, flight replay, the planner, offline mode, the travel vault and local games. Set `CHROME_PATH` to use an existing Chromium install. Output screenshots go to `/tmp`. Set `FLYSCAPE_BASE_PATH=/flyscape/` when building and starting the preview to test a project subpath, and set `FLYSCAPE_TEST_URL=http://localhost:3000/flyscape/` when running the checks.
+These scripts exercise encrypted journal migration and recovery, date-based autofill, simulated flight alerts, the offline Atlas with synthetic HD responses, desktop and mobile layouts, flight replay, the planner, offline mode, the travel vault and local games. Set `CHROME_PATH` to use an existing Chromium install. Output screenshots go to `/tmp`. Set `FLYSCAPE_BASE_PATH=/flyscape/` when building and starting the preview to test a project subpath, and set `FLYSCAPE_TEST_URL=http://localhost:3000/flyscape/` when running the checks.
 
 ## Continuous integration and deployment
 
@@ -168,7 +173,7 @@ When Codex Code Review is connected to the repository, request a pass on a scope
 
 1. Test rendering and thermal performance on mid-range Android and iOS devices, validate accessible controls, complete translation of mixed-language dialogs and assistive copy. Compare native wrappers with dedicated rendering engines.
 2. Introduce timestamped flight-state adapters, separate measured and inferred track samples, and choose commercial tracking and offline scenery licenses before connecting data. Keep actual and virtual flight histories separate.
-3. Add optional accounts and secure synchronization, a local encrypted diary, expiring family links and opt-in operational alerts. Review data processing for Malaysia and Singapore.
+3. Add optional accounts and secure synchronization, expiring family links and opt-in operational alerts. Review data processing for Malaysia and Singapore.
 4. Replace the local planner with permission-limited backend tools for sourced fares, itinerary generation and editing. Enforce usage limits server-side and require explicit confirmation for payments. Existing plans stay editable for free.
 
 ## Design

@@ -1,3 +1,4 @@
+import { JournalLock, JournalSecurity, useJournal } from "./JournalSecurity.jsx";
 import Status, { Inbox, useBoard } from "./Status.jsx";
 import Atlas from "./Atlas.jsx";
 import Footprints from "./Footprints.jsx";
@@ -133,6 +134,8 @@ function sound() {
 function App() {
   const peer = usePeer();
   const model = useBoard();
+  const journal = useJournal();
+  const { entries, save } = journal;
   const [page, setPage] = use(route),
     [name, rename] = store("name", "JD"),
     [light, theme] = store("light", false),
@@ -165,12 +168,20 @@ function App() {
     [pin, setPin] = store("pin", true),
     [imperial, units] = store("units", false),
     [mini, collapse] = use(innerWidth < 371),
-    [entries, save] = store("journal", []),
     [memory, setMemory] = use(null),
     [planSeed, seed] = use(""),
     [alert, notify] = use(""),
     [notesOn, alerts] = store("notices", true);
   useEffect(() => { if (!notesOn) model.permit(false); }, [notesOn]);
+  useEffect(() => {
+    if (!journal.locked) return;
+    setMemory(null);
+    setEdit(null);
+    if (panel === "New entry" || panel === "Journal protection") {
+      dirty.current = false;
+      show("");
+    }
+  }, [journal.locked]);
   const p = elapsed / duration,
     left = duration - elapsed,
     end = left === 0;
@@ -489,10 +500,12 @@ function App() {
               />
             )}
             {page === "Footprints" && <Footprints {...{ t, navigate }} />}
-            {page === "Journal" && (
+            {page === "Journal" && journal.locked && <JournalLock {...{ journal, t }} />}
+            {page === "Journal" && !journal.locked && (
               <Journal
                 {...common}
                 {...{ save, entry, tab, setTab, filter, setFilter }}
+                protectedJournal={!!journal.key}
               />
             )}
             {page === "Profile" && (
@@ -948,8 +961,12 @@ function App() {
               <Inbox {...{ model, t, navigate, notesOn }} />
             )}
             {panel === "Travel vault" && <Vault close={close} t={t} />}
-            {panel === "New entry" && (
-              <Entry {...{ t, memory, edit, entries, save, done, dirty }} />
+            {panel === "Journal protection" && !journal.locked && (
+              <JournalSecurity {...{ journal, close, t }} />
+            )}
+            {panel === "New entry" && (journal.locked ?
+              <JournalLock {...{ journal, t }} /> :
+              <Entry {...{ t, memory, edit, entries, save, done, dirty }} protectedJournal={!!journal.key} />
             )}
           </article>
         )}

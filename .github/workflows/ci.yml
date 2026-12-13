@@ -45,6 +45,7 @@ jobs:
           npm test
           node verify.mjs
           node status-check.mjs
+          node journal-check.mjs
           node play-check.mjs
       - name: Include the standalone B2 concept
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

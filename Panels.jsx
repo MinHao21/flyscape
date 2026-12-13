@@ -385,14 +385,19 @@ export function Explore({ t, navigate, openPlanner, replay, change, show }) {
     </>
   );
 }
-export function Entry({ t, memory, edit, entries, save, done, dirty }) {
+export function Entry({ t, memory, edit, entries, save, done, dirty, protectedJournal }) {
+  const [saving, setSaving] = useState(false);
+  const openedWith = React.useRef(entries);
   const [error, set] = useState("");
   const [category, setType] = useState(
     edit ? kind(edit) : memory ? "Virtual" : "Personal",
   );
   const virtual = category === "Virtual";
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+    if (saving) return;
+    if (openedWith.current !== entries)
+      return set(t("Another tab changed your journal. Reopen this entry."));
     const data = Object.fromEntries(new FormData(e.target));
     for (const k of ["code", "from", "to", "seat"])
       data[k] = (data[k] || "").trim().toUpperCase();
@@ -409,14 +414,17 @@ export function Entry({ t, memory, edit, entries, save, done, dirty }) {
       kind: category,
       memory: virtual ? memory : null,
     };
+    setSaving(true);
     if (
-      !save(
+      !await save(
         edit
           ? entries.map((x) => (x.id === item.id ? item : x))
           : [item, ...entries],
       )
-    )
-      return set(t("Storage unavailable or full."));
+    ) {
+      setSaving(false);
+      return set(t("Storage unavailable or full. Reopen the journal if another tab changed it."));
+    }
     dirty.current = false;
     done(category);
   }
@@ -487,12 +495,12 @@ export function Entry({ t, memory, edit, entries, save, done, dirty }) {
       </label>
       <p className="fine">
         {t(
-          "Unencrypted local demo. Use sample data only. Keep sensitive details out of notes.",
+          protectedJournal ? "Encrypted journal on this device." : "Unencrypted local demo. Use sample data only. Keep sensitive details out of notes.",
         )}
       </p>
       <div className="entry-save">
         {error && <p role="alert">{error}</p>}
-        <button className="cta">{t("Save to journal")}</button>
+        <button className="cta" disabled={saving}>{t("Save to journal")}</button>
       </div>
     </form>
   );
@@ -632,6 +640,7 @@ function Records({ list, t }) {
   );
 }
 export function Journal({
+  protectedJournal,
   t,
   navigate,
   entries,
@@ -665,15 +674,16 @@ export function Journal({
       km: routes([a])[0].km,
       play: () => replay(a.memory.elapsed, a.memory.cam, a.memory.seat, a.memory.terrain === true, a.memory.angle ?? "Chase"),
       edit: () => entry(a.memory, "", a),
-      remove: () => {
+      remove: async () => {
         if (
           confirm(t("Delete this entry?")) &&
-          !save(entries.filter((x) => x.id !== a.id))
+          !await save(entries.filter((x) => x.id !== a.id))
         )
           setError(t("Storage unavailable or full."));
       },
     }));
   function download() {
+    if (protectedJournal || !confirm(t("This JSON file contains unencrypted journal data. Continue?"))) return;
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(entries, null, 2)], {
         type: "application/json",
@@ -777,13 +787,18 @@ export function Journal({
               {t("AI Planner")}
               <ChevronRight />
             </button>
-            <button className="row" onClick={download}>
+            <button className="row" onClick={() => show("Journal protection")}>
+              <Lock />
+              {t("Journal protection")}
+              <ChevronRight />
+            </button>
+            {!protectedJournal && <button className="row" onClick={download}>
               <Download />
               {t("Export all entries")}
-            </button>
+            </button>}
             <p className="fine">
               {t(
-                "Journal and JSON exports are unencrypted. Vault contents stay separate.",
+                protectedJournal ? "Encrypted journal on this device." : "Journal and JSON exports are unencrypted. Vault contents stay separate.",
               )}
             </p>
           </div>
