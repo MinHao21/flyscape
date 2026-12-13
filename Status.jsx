@@ -436,6 +436,9 @@ export default function Status({ model, t, navigate, notesOn, alerts, flash }) {
           {t("Find flight")}
         </button>
       </form>
+      <button className="link" onClick={() => navigate("Archive")}>
+        {t("Flight archive")} · adsb.lol
+      </button>
       <div className="fs-samples">
         <small>{t("Sample flights")}</small>
         {flights

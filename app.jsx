@@ -1,4 +1,5 @@
 import { JournalLock, JournalSecurity, useJournal } from "./JournalSecurity.jsx";
+import FlightArchive from "./FlightArchive.jsx";
 import Status, { Inbox, useBoard } from "./Status.jsx";
 import Atlas from "./Atlas.jsx";
 import Footprints from "./Footprints.jsx";
@@ -77,7 +78,7 @@ const nav = [
 ];
 function route() {
   return (
-    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints", "Atlas", "Status"].find(
+    [...nav.map((n) => n[1]), "AI Planner", "Play", "Footprints", "Atlas", "Status", "Archive"].find(
       (n) => location.hash === "#" + n.split(" ")[0],
     ) || "Home"
   );
@@ -146,6 +147,7 @@ function App() {
     ),
     [plan, setPlan] = store("plan", null),
     [edit, setEdit] = use(null),
+    [prefill, setPrefill] = use(null),
     [filter, setFilter] = use("Personal"),
     [tab, setTab] = use("Timeline");
   const t = (k) => translate(lang, k),
@@ -297,7 +299,8 @@ function App() {
     seed(text);
     navigate("AI Planner");
   }
-  function entry(snapshot = null, text = "", original = null) {
+  function entry(snapshot = null, text = "", original = null, observed = null) {
+    setPrefill(observed);
     setEdit(original);
     setMemory(
       original
@@ -441,7 +444,7 @@ function App() {
             <button
               key={n}
               aria-current={n === page ? "page" : undefined}
-              className={n === page || (n === "Explore" && page === "Atlas") || (n === "Journal" && page === "Footprints") ? "on" : ""}
+              className={n === page || (n === "Explore" && page === "Atlas") || (n === "Journal" && ["Footprints", "Archive"].includes(page)) ? "on" : ""}
               onClick={() => navigate(n)}
             >
               <I size={18} />
@@ -528,6 +531,7 @@ function App() {
                 }}
               />
             )}
+            {page === "Archive" && <FlightArchive {...{ t, navigate, entry }} />}
             {page === "Status" && (
               <Status {...{ model, t, navigate, notesOn, alerts, flash }} />
             )}
@@ -966,7 +970,7 @@ function App() {
             )}
             {panel === "New entry" && (journal.locked ?
               <JournalLock {...{ journal, t }} /> :
-              <Entry {...{ t, memory, edit, entries, save, done, dirty }} protectedJournal={!!journal.key} />
+              <Entry {...{ t, memory, edit, prefill, entries, save, done, dirty }} protectedJournal={!!journal.key} />
             )}
           </article>
         )}

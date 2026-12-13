@@ -385,12 +385,12 @@ export function Explore({ t, navigate, openPlanner, replay, change, show }) {
     </>
   );
 }
-export function Entry({ t, memory, edit, entries, save, done, dirty, protectedJournal }) {
+export function Entry({ t, memory, edit, prefill, entries, save, done, dirty, protectedJournal }) {
   const [saving, setSaving] = useState(false);
   const openedWith = React.useRef(entries);
   const [error, set] = useState("");
   const [category, setType] = useState(
-    edit ? kind(edit) : memory ? "Virtual" : "Personal",
+    edit ? kind(edit) : memory ? "Virtual" : prefill?.date > today() ? "Upcoming" : "Personal",
   );
   const virtual = category === "Virtual";
   async function submit(e) {
@@ -398,7 +398,8 @@ export function Entry({ t, memory, edit, entries, save, done, dirty, protectedJo
     if (saving) return;
     if (openedWith.current !== entries)
       return set(t("Another tab changed your journal. Reopen this entry."));
-    const data = Object.fromEntries(new FormData(e.target));
+    const { observedNumber, ...data } = Object.fromEntries(new FormData(e.target));
+    if (data.source === "observed" && observedNumber) data.code = observedNumber;
     for (const k of ["code", "from", "to", "seat"])
       data[k] = (data[k] || "").trim().toUpperCase();
     data.code = data.code.replace(/\s+/g, "");
@@ -444,7 +445,7 @@ export function Entry({ t, memory, edit, entries, save, done, dirty, protectedJo
           )}
         </>
       ) : (
-        <EntryFlight {...{ t, edit, category, setType }} />
+        <EntryFlight {...{ t, edit, prefill, category, setType }} />
       )}
       <div className="grid">
         {[
@@ -593,6 +594,7 @@ function Records({ list, t }) {
             <small>
               {[
                 a.source === "demo" && t("Demo match"),
+                a.source === "observed" && "adsb.lol · ODbL 1.0",
                 a.carrier,
                 a.aircraft,
                 a.seat && t("Seat") + " " + a.seat,
@@ -703,6 +705,10 @@ export function Journal({
           {t("New entry")}
         </button>
       </Title>
+      <button className="fs-launch" onClick={() => navigate("Archive")}>
+        <Plane size={22} />{t("Flight archive")}<small>adsb.lol</small>
+        <ArrowRight size={18} />
+      </button>
       <button className="fp-entry" onClick={() => navigate("Footprints")}>
         <Footprints size={22} />
         <span>{t("Footprints")}<small>{t("Sample routes and smart places")}</small></span>

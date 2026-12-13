@@ -1,0 +1,144 @@
+.obs-search,
+.obs-cards article {
+  padding: clamp(16px, 2vw, 26px);
+}
+.obs-search {
+  background: linear-gradient(115deg, var(--surface), var(--chip));
+}
+.obs-search .obs-summary,
+.obs-fields,
+.obs-heading,
+.obs-leg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.obs-summary div:last-child {
+  text-align: right;
+}
+.obs-summary strong {
+  display: block;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.obs-summary span,
+.obs-heading span,
+.obs-cards small,
+.obs-credit {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+}
+.obs-summary b {
+  font-size: 15px;
+}
+.obs-fields label {
+  flex: 1;
+  min-width: 0;
+}
+.obs-fields label div {
+  position: relative;
+}
+.obs-fields svg {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  color: var(--dim);
+}
+.page .obs-fields input {
+  padding-left: 40px;
+}
+.obs-fields :is(input, select) {
+  height: 46px;
+}
+.obs-credit {
+  margin: 12px 0 0;
+  line-height: 1.6;
+  font-size: 12px;
+}
+.obs-credit a {
+  color: var(--pop);
+}
+.obs-heading {
+  margin: 22px 0 14px;
+}
+.obs .obs-heading h2 {
+  font-size: 18px;
+}
+.obs-cards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.obs-cards .line:first-child {
+  color: var(--pop);
+  font-size: 18px;
+}
+.obs-leg {
+  margin: 17px 0 8px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.obs-leg i {
+  flex: 1;
+  border-top: 1px dashed var(--dim);
+  opacity: 0.42;
+}
+.obs-leg svg {
+  color: var(--pop);
+  transform: rotate(45deg);
+  fill: var(--pop);
+}
+.obs-cards p {
+  color: var(--dim);
+  margin: 6px 0 14px;
+}
+.obs-cards .line:last-child {
+  border-top: 1px solid var(--edge);
+  padding-top: 9px;
+  gap: 9px;
+}
+.obs-cards .link {
+  min-height: 44px;
+}
+.obs-cards .line {
+  flex-wrap: wrap;
+}
+.obs-tag {
+  color: var(--pop);
+}
+.obs-sample {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.obs-sample button {
+  color: var(--pop);
+  padding: 6px 0;
+}
+@media (max-width: 520px) {
+  .obs-fields {
+    gap: 9px;
+  }
+  .obs-fields input,
+  .obs-fields select {
+    font-size: 14px;
+    padding: 9px;
+  }
+  .obs-summary span {
+    font-size: 11px;
+  }
+  .obs-summary b {
+    font-size: 12px;
+  }
+  .obs-cards article {
+    padding-bottom: 8px;
+  }
+  .obs-summary strong {
+    font-size: 25px;
+  }
+}

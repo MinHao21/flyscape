@@ -63,6 +63,8 @@ try {
   await page.goto(url);
   await click("New entry");
   await input("code", "MH88");
+  await input("date", "2022-12-12");
+  await click("Use demo schedule");
   await input("text", memo);
   await click("Save to journal");
   await page.getByText(memo).waitFor();

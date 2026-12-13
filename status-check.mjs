@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { buildIndex } from "./observations.js";
 import { chromium } from "playwright";
 import { statusAPI } from "./status-api.js";
 import {
@@ -62,6 +65,36 @@ assert.equal((await request({ ...query, code: "X".repeat(550) })).status, 413);
 console.log(
   "Status contract, overnight flights, duplicate, invalid and muted events passed",
 );
+const archived = buildIndex(
+  JSON.parse(gunzipSync(readFileSync("public/observations.bin"))),
+);
+const fixture = (rows) =>
+  buildIndex({
+    version: 1,
+    source: "adsb.lol",
+    license: "ODbL-1.0",
+    days: { "2026-12-12": rows },
+  });
+const leg1 = ["2026-12-13", "MAS88", "KUL", "NRT", "A359", "01:01", "08:02", 0];
+const leg2 = ["2026-12-13", "MAS88", "NRT", "HND", "B738", "10:00", "10:40", 0];
+const sample = fixture([leg1, leg2]);
+assert.deepEqual(
+  sample.find("mh 088", "2026-12-13"),
+  sample.find("MAS88", "2026-12-13"),
+);
+assert.equal(sample.find("MH88", "2026-12-13").length, 2);
+assert.deepEqual(sample.find("MH88", "2026-12-12"), []);
+assert.throws(() => fixture([[...leg1.slice(0, 7), "1"]]));
+assert.throws(() => fixture([["2026-12-14", ...leg1.slice(1)]]));
+assert.throws(() => fixture([[leg1[0], "<script>", ...leg1.slice(2)]]));
+assert.ok(archived.count >= 100);
+if (archived.batches.includes("2026-12-12")) {
+  assert.equal(archived.find("SQ107", "2026-12-12")[0].to, "SIN");
+  assert.equal(
+    archived.find("MH88", "2026-12-13")[0].aircraft,
+    "Airbus A350-900",
+  );
+}
 const b = await chromium.launch({
   executablePath: process.env.CHROME_PATH || chromium.executablePath(),
   args: ["--enable-unsafe-swiftshader"],
@@ -119,23 +152,74 @@ try {
   await click("Notifications");
   assert.equal(await page.locator(".fs-inbox span").count(), 0);
   await click("Close");
-  await click("Journal");
-  await click("New entry");
   const field = (name) => page.locator('dialog [name="' + name + '"]');
+  const observed = archived.examples[0];
+  await page
+    .locator("button.link")
+    .filter({ hasText: "Flight archive" })
+    .click();
+  const cards = page.locator(".obs-cards article");
+  await cards.first().waitFor();
+  const other = archived.dates.at(-1);
+  await page.locator(".obs-fields select").selectOption(other);
+  await cards.first().filter({ hasText: other }).waitFor();
+  await page.locator(".obs-fields select").selectOption(observed.date);
+  await page.locator(".obs-fields input").fill(observed.call);
+  await cards.first().getByRole("button").click();
+  await page.getByText("ADS-B observation").waitFor();
+  for (const key of ["from", "to", "aircraft", "date", "carrier", "source"])
+    assert.equal(await field(key).inputValue(), observed[key]);
+  await click("Save to journal");
+  await page.locator(".log").filter({ hasText: "adsb.lol" }).waitFor();
+  await click("New entry");
+  await field("code").fill(observed.call);
+  await field("date").fill(observed.date);
+  if (archived.find(observed.number, observed.date).length > 1)
+    await page.getByLabel("Choose a flight segment").selectOption({ index: 1 });
+  await page.getByText("ADS-B observation").waitFor();
+  assert.equal(await field("aircraft").inputValue(), observed.aircraft);
+  assert.equal(await field("observedNumber").inputValue(), observed.number);
+  await click("Save to journal");
+  await page
+    .locator(".log")
+    .filter({ hasText: observed.number })
+    .nth(1)
+    .waitFor();
+  await click("New entry");
+  await field("code").fill(observed.number);
+  await field("date").fill(observed.date);
+  if (archived.find(observed.number, observed.date).length > 1)
+    await page.getByLabel("Choose a flight segment").selectOption({ index: 1 });
+  await click("Correct details");
+  await field("aircraft").fill("Edited aircraft");
+  assert.equal(await field("source").inputValue(), "manual");
+  await click("Use observed flight");
+  console.log(
+    "Offline archive lookup, local dates, journal import and correction passed",
+  );
   await field("code").fill("mh 88");
   await field("date").fill("2096-02-29");
+  assert.equal(await field("aircraft").inputValue(), "");
+  await click("Use demo schedule");
   assert.equal(await field("from").inputValue(), "KUL");
   assert.equal(await field("to").inputValue(), "NRT");
   assert.equal(await field("aircraft").inputValue(), "Airbus A350-900");
   await click("Save to journal");
-  await page.locator(".log").filter({ hasText: "Airbus A350-900" }).waitFor();
+  await page
+    .locator(".log")
+    .filter({ hasText: "2096-02-29" })
+    .filter({ hasText: "Airbus A350-900" })
+    .waitFor();
   await click("New entry");
   await field("code").fill("MH601");
-  await field("date").fill("2026-12-13");
+  await field("date").fill("2022-12-11");
+  await click("Use demo schedule");
   assert.equal(await field("aircraft").inputValue(), "Boeing 737 MAX 8");
-  await field("date").fill("2026-12-14");
+  await field("date").fill("2022-12-12");
+  await click("Use demo schedule");
   assert.equal(await field("aircraft").inputValue(), "Boeing 737-800");
   await field("code").fill("FS10");
+  await click("Use demo schedule");
   await page.getByLabel("Choose a flight segment").selectOption({ index: 2 });
   assert.equal(await field("from").inputValue(), "SIN");
   await field("code").fill("XX999");

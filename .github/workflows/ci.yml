@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '23 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +20,7 @@ jobs:
   test:
     name: Build and browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       FLYSCAPE_BASE_PATH: /${{ github.event.repository.name }}/
       FLYSCAPE_TEST_URL: http://localhost:3000/${{ github.event.repository.name }}/
@@ -32,6 +34,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium
+      - name: Preserve published flight archive and refresh daily
+        if: github.repository == 'MinHao21/flyscape' && github.event.repository.private == false && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            python3 -B archive/refresh.py --daily
+          else
+            python3 -B archive/refresh.py
+          fi
       - run: npm run build
       - name: Run existing browser checks
         run: |

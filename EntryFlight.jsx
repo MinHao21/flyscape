@@ -8,6 +8,7 @@ import {
   validDate,
 } from "./flight-status.js";
 import { today } from "./routes.js";
+import { Credit, Times, useObservations } from "./FlightArchive.jsx";
 import "./entry-flight.css";
 
 const fields = [
@@ -20,22 +21,34 @@ const empty = { from: "", to: "", carrier: "", aircraft: "" };
 function details(row) {
   return Object.fromEntries(fields.map(([k]) => [k, row?.[k] || ""]));
 }
-export default function EntryFlight({ edit, t, setType, category }) {
-  const [code, changeCode] = useState(edit?.code || "");
-  const [date, changeDate] = useState(edit?.date || today());
+export default function EntryFlight({ edit, prefill, t, setType, category }) {
+  const [code, changeCode] = useState(edit?.code || prefill?.number || "");
+  const [date, changeDate] = useState(edit?.date || prefill?.date || today());
   const [manual, setManual] = useState(edit ? details(edit) : null);
-  const [choice, choose] = useState(null);
-  const [source, mark] = useState(edit?.source === "demo" ? "demo" : "manual");
+  const [choice, choose] = useState(prefill?.id || null);
+  const [demo, setDemo] = useState(false);
+  const index = useObservations();
+  const [source, mark] = useState(
+    ["demo", "observed"].includes(edit?.source) ? edit.source : "manual",
+  );
   const normalized = code.trim().toUpperCase().replace(" ", "");
-  let matches = [];
-  try {
-    matches = lookup({ code: normalized, date });
-  } catch {}
+  const observed = index && validDate(date) ? index.find(normalized, date) : [];
+  let samples = [];
+  if (index !== null && !observed.length && validDate(date)) {
+    try {
+      samples = lookup({ code: normalized, date });
+    } catch (err) {
+      if (!(err instanceof RangeError)) throw err;
+    }
+  }
+  const matches = demo ? samples : observed;
+  const detectedSource = demo ? "demo" : "observed";
   const match =
     matches.length === 1 ? matches[0] : matches.find((f) => f.id === choice);
   const values = manual || match || empty;
   const auto = !manual && !!match;
-  function reset() {
+  function reset(sample = false) {
+    setDemo(sample);
     choose(null);
     setManual(null);
     mark("manual");
@@ -47,14 +60,14 @@ export default function EntryFlight({ edit, t, setType, category }) {
   }
   function updateDate(s) {
     changeDate(s);
+    if (!manual || source !== "manual") reset();
     if (!validDate(s)) return;
     if (s > today()) setType("Upcoming");
     else if (!edit || date > today()) setType("Personal");
-    if (!manual || source === "demo") reset();
   }
   const multiple = !manual && matches.length > 1;
   const arrival =
-    auto && clock(timeline(match, "delay")[0].arrival, match.to, date);
+    auto && demo && clock(timeline(match, "delay")[0].arrival, match.to, date);
   return (
     <>
       <div className="grid entry-fields">
@@ -101,32 +114,50 @@ export default function EntryFlight({ edit, t, setType, category }) {
           </select>
         </label>
       )}
-      <input type="hidden" name="source" value={auto ? "demo" : source} />
+      <input
+        type="hidden"
+        name="source"
+        value={auto ? detectedSource : source}
+      />
+      {auto && !demo && (
+        <input type="hidden" name="observedNumber" value={match.number} />
+      )}
       {auto ? (
         <div className="entry-detected" aria-live="polite">
           <div className="line">
             <strong>
               {match.from} <Plane size={16} /> {match.to}
             </strong>
-            <small>{t("Demo match")}</small>
+            <small>{t(demo ? "Demo match" : "ADS-B observation")}</small>
           </div>
-          <p>
-            {t(airports[match.from][0])} → {t(airports[match.to][0])}
-          </p>
+          {demo && (
+            <p>
+              {t(airports[match.from][0])} → {t(airports[match.to][0])}
+            </p>
+          )}
           <b>
             {match.carrier} · {match.aircraft}
           </b>
-          <p>
-            {match.number} · {match.time} {airports[match.from][2]} →{" "}
-            {arrival.time}
-            {arrival.day} {arrival.zone}
-          </p>
+          {demo ? (
+            <p>
+              {match.number} · {match.time} {airports[match.from][2]} →{" "}
+              {arrival.time}
+              {arrival.day} {arrival.zone}
+            </p>
+          ) : (
+            <>
+              <p>
+                {match.call} · <Times f={match} /> · {t("Local times")}
+              </p>
+              <Credit t={t} />
+            </>
+          )}
           <button
             type="button"
             className="link"
             onClick={() => {
               setManual(details(match));
-              mark("demo");
+              mark(detectedSource);
             }}
           >
             {t("Correct details")}
@@ -140,13 +171,33 @@ export default function EntryFlight({ edit, t, setType, category }) {
           {!multiple && (
             <p className="fine" role="status">
               {t(
-                matches.length
+                manual
                   ? "Check your saved details."
-                  : normalized.length >= 3
-                    ? "No demo match. Enter your route below."
-                    : "Enter a flight number and date. Try MH88, MH601 or SQ107.",
+                  : index === null
+                    ? "Loading flight archive"
+                    : !index
+                      ? "Flight archive unavailable"
+                      : normalized.length >= 3
+                        ? "No archived flight found. Enter your route below."
+                        : "Enter a flight number and local departure date.",
               )}
             </p>
+          )}
+          {index && !normalized && !manual && (
+            <div className="obs-sample">
+              {t("Try an observation")}
+              <button
+                type="button"
+                onClick={() => {
+                  const first = index.examples[0];
+                  updateCode(first.number);
+                  updateDate(first.date);
+                  choose(first.id);
+                }}
+              >
+                {index.examples[0].number} · {index.examples[0].date}
+              </button>
+            </div>
           )}
           {(!multiple || manual) && (
             <div className="grid entry-fields">
@@ -181,9 +232,14 @@ export default function EntryFlight({ edit, t, setType, category }) {
               ))}
             </div>
           )}
-          {manual && matches.length > 0 && (
-            <button type="button" className="link" onClick={reset}>
-              {t("Use demo schedule")}
+          {((manual && observed.length > 0) ||
+            (samples.length > 0 && (!demo || manual))) && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => reset(!!samples.length)}
+            >
+              {t(samples.length ? "Use demo schedule" : "Use observed flight")}
             </button>
           )}
         </>

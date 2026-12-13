@@ -1,6 +1,24 @@
 const dict = new Map(
   `Home|Utama|首页
 Explore|Terokai|探索
+Flight archive|Arkib penerbangan|航班档案
+Inferred from observed flights. Check against your ticket.|Dianggarkan daripada pemerhatian penerbangan. Semak dengan tiket anda.|根据飞行观测推断，请与机票核对。
+Download data|Muat turun data|下载数据
+Loading flight archive|Memuatkan arkib penerbangan|正在加载航班档案
+Flight archive unavailable|Arkib penerbangan tidak tersedia|航班档案暂时不可用
+Observed flights|Penerbangan diperhatikan|已观测航段
+UTC archive dates|Tarikh arkib UTC|归档日期（UTC）
+All dates|Semua tarikh|所有日期
+Matches|Padanan|匹配航班
+From the archive|Daripada arkib|档案示例
+Local times|Waktu tempatan|当地时间
+No observation found. Coverage is partial.|Tiada pemerhatian ditemui. Liputan terhad.|没有找到观测记录，当前仅覆盖部分航班。
+Add to journal|Tambah ke jurnal|加入日记
+ADS-B observation|Pemerhatian ADS-B|ADS-B 观测
+No archived flight found. Enter your route below.|Tiada padanan dalam arkib. Masukkan laluan di bawah.|未找到对应观测记录，请在下方填写航线。
+Enter a flight number and local departure date.|Masukkan nombor penerbangan dan tarikh berlepas tempatan.|输入航班号和出发地当地日期。
+Try an observation|Cuba contoh sebenar|试试已观测航班
+Use observed flight|Guna penerbangan diperhatikan|使用观测记录
 Another tab changed your journal. Reopen this entry.|Tab lain mengubah jurnal. Buka semula entri ini.|另一标签页已修改日记，请重新打开此记录。
 Journal protection|Perlindungan jurnal|日记保护
 Journal locked|Jurnal dikunci|日记已锁定
